@@ -4,9 +4,9 @@
  * career did (Yangon) and ends at home (Bangkok). Chronology lives in the
  * periods; geography decides the order so the globe never flies backwards.
  *
- * `id` is the world-atlas numeric country id (matches mapMarkers in
- * resume.ts and the hatch fills on the globe texture). lon/lat is the city
- * the plane lands at, not the country centroid.
+ * `id` is the world-atlas numeric country id (matches the hatch
+ * fills on the globe texture). lon/lat is the city the plane lands at, not
+ * the country centroid.
  */
 export interface Stop {
   id: string;
@@ -17,7 +17,7 @@ export interface Stop {
   home?: boolean;
   /** the clients / employers at this stop, shortest form, for the pin tooltip */
   client: string;
-  /** the chapter */
+  /** the chapter's heading: the job title where he was employed, else the work in plain words */
   role: string;
   period: string;
   bullets: string[];
@@ -36,12 +36,12 @@ export const route: Stop[] = [
     lon: 96.17,
     lat: 16.87,
     client: 'KBZ Bank · MyanCare · Sun Community Health',
-    role: 'Full Stack Developer, then Supervising Full Stack Developer',
+    role: 'Full-Stack Developer, then Supervising Full-Stack Developer',
     period: '2022 – 2026',
     bullets: [
-      'Owned the back-end of the MyanCare telehealth app: REST APIs, PostgreSQL stored procedures, role-based access, data-encryption policies. 700+ doctors on the other end.',
-      'Architected the bank’s first AI product at KBZ Bank on AWS Bedrock, Lambda, S3 and EventBridge, and supervised the front-end team that shipped it.',
-      'Web development consulting for Sun Community Health, a national healthcare NGO.',
+      'Owned the back-end of the MyanCare TeleHealth App: REST APIs, PostgreSQL stored procedures, role-based access, and data-encryption policies. 700+ doctors on the other end.',
+      'Architected the bank’s first AI product at KBZ Bank on AWS Bedrock, Lambda, S3, and EventBridge, and supervised the front-end team that shipped it.',
+      'Websites and web tooling for Sun Community Health, a national healthcare NGO.',
     ],
     links: [
       { label: 'KBZ Wiki', href: 'https://kbzwiki.kbzbank.com/' },
@@ -58,11 +58,11 @@ export const route: Stop[] = [
     lat: 1.35,
     client: 'Partipost',
     role: 'Product Engineer',
-    period: 'Mar 2026 – present',
+    period: 'Mar 2026 – Present',
     bullets: [
       'Back-end API integrations for the Partipost mobile app: contract schemas, data-fetching patterns, the works.',
       'The Campaign Manager web portal used by brands and agencies, from rendering logic to API consumption.',
-      'Responsive UI and shared component-library contributions, shipped in an agile cycle with product, design and back-end.',
+      'Responsive UI and shared component-library contributions, shipped in an agile cycle with product, design, and back-end.',
     ],
     links: [{ label: 'Partipost', href: 'https://www.partipost.com/' }],
     label: 'below',
@@ -73,11 +73,11 @@ export const route: Stop[] = [
     city: 'Tokyo',
     lon: 139.69,
     lat: 35.69,
-    client: 'a private client',
-    role: 'Sole developer, cross-platform app',
+    client: 'Private client, under contract',
+    role: 'A cross-platform app, built alone',
     period: '2022 – 2024',
     bullets: [
-      'A React Native app with a tRPC back-end, designed, built and shipped alone for a Japanese client.',
+      'A cross-platform React Native app with a tRPC back-end, built alone for a private Japanese client.',
       'API contracts kept consistent between the mobile front-end and the Node.js services behind it.',
     ],
     note: 'one person, both ends',
@@ -85,16 +85,16 @@ export const route: Stop[] = [
   },
   {
     id: '840',
-    country: 'USA',
+    country: 'United States',
     city: 'United States',
     lon: -98.5,
     lat: 39.8,
     client: 'OYA Health · Social Lady',
-    role: 'Web development consultant',
+    role: 'A landing page, a registration workflow, and an AI email digest',
     period: '2026',
     bullets: [
-      'OYA Health: revamped the landing site and rebuilt the customer registration workflow on Next.js and Google Cloud.',
-      'Social Lady: an AI-powered daily email digest that summarises incoming mail so high-value inquiries never get lost (n8n, OpenAI, Outlook Mail API).',
+      'OYA Health: revamped the landing page and rebuilt the customer registration workflow on Next.js and Google Cloud.',
+      'Social Lady: an AI-powered daily email digest that summarizes incoming mail so high-value inquiries never get lost (n8n, OpenAI, Outlook Mail API).',
     ],
     links: [
       { label: 'OYA Health', href: 'https://oya.health/' },
@@ -109,11 +109,11 @@ export const route: Stop[] = [
     lon: 2.35,
     lat: 48.86,
     client: 'B4Purpose',
-    role: 'Web development consultant',
+    role: 'Landing pages and registration workflows',
     period: '2026',
     bullets: [
-      'Consulting for B4Purpose, a non-profit: scoping requirements and turning goals into a technical roadmap.',
-      'Landing pages and registration workflows, with advice on performance, SEO and deployment.',
+      'B4Purpose, a non-profit: scoped the requirements and turned its goals into a technical roadmap.',
+      'Built landing pages and registration workflows, and advised on performance, SEO, and deployment.',
     ],
     note: 'tech for good',
     label: 'left',
@@ -126,11 +126,11 @@ export const route: Stop[] = [
     lat: 50.09,
     client: 'Voix Advisory',
     role: 'Web Development Consultant',
-    period: 'Jun 2026 – present',
+    period: 'Jun 2026 – Present',
     bullets: [
-      'Consulting for businesses, NGOs and non-profits through Voix Advisory: scoping, roadmaps, and the builds that follow.',
-      'Client web projects end-to-end: landing pages, customer registration workflows, AI-powered automations.',
-      'Technology selection, performance, SEO and deployment strategy, with ongoing maintenance.',
+      'Consulting for businesses, NGOs, and non-profits through Voix Advisory: scoping, roadmaps, and the builds that follow.',
+      'Client web projects end to end: landing pages, customer registration workflows, and AI-powered automations.',
+      'Technology selection, performance, SEO, and deployment strategy, with ongoing maintenance.',
     ],
     links: [{ label: 'Voix Advisory', href: 'https://www.voiximpact.com/' }],
     label: 'above',
@@ -144,14 +144,14 @@ export const route: Stop[] = [
     home: true,
     client: 'I’m currently here',
     role: 'Based in Thailand, working remotely',
-    period: 'now',
+    period: 'Now',
     bullets: [
-      'Every stop above was shipped from here, remote, across seven time zones.',
-      'Cloud and DevOps consulting for TwoSteps.ai from here too: the Benchmark clinical platform, its ELK observability stack, and infrastructure across AWS, Azure, GCP and Cloudflare.',
+      'Working remotely for Partipost in Singapore and Voix Advisory in Prague.',
+      'Earlier, from April to October 2024: a remote contract with TwoSteps.ai on the Benchmark clinical platform, its ELK observability stack, and infrastructure across AWS, Azure, GCP, and Cloudflare.',
     ],
     links: [{ label: 'Benchmark', href: 'https://www.benchmarkps.org/' }],
     note: 'home base',
-    label: 'below',
+    label: 'right',
   },
 ];
 

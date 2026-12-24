@@ -3,7 +3,7 @@
   transition: height 480ms var(--ease-expo);
 }
 .town-card-frame.has-more {
-  padding-bottom: 4.5rem;
+  padding-bottom: 5rem;
 }
 .town-more {
   position: absolute;
@@ -19,11 +19,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 44px;
   padding: 0.35rem 0.9rem;
-  border: 2px solid var(--color-ink);
+  border: 2px solid var(--color-action);
   border-radius: 999px;
   background: var(--color-card);
-  color: var(--color-ink);
+  color: var(--color-action);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -37,8 +38,8 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .town-more-btn:hover {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-action);
+    color: var(--color-on-action);
   }
 }
 .town-more-arrow {
@@ -50,11 +51,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .town-card-frame,
-  .tray-icon,
-  .diploma-seal {
+  .town-more-arrow {
     transition: none;
-  }
-  .diploma.is-hover .ribbon {
-    animation: none;
   }
 }

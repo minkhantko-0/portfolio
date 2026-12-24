@@ -51,13 +51,13 @@ const label = `Globe of the countries the work shipped to: ${route
         <path d="M0 0v6" stroke="var(--color-home)" stroke-width="2.2" opacity="0.9" />
       </pattern>
     </defs>
-    <path d={view.sphere} fill="#fbfaf5" />
+    <path d={view.sphere} fill="var(--globe-sea)" />
     <path d={view.graticule} stroke="var(--color-ink-soft)" stroke-opacity="0.18" stroke-width="1" />
     <g filter="url(#globe-scratch)">
       {
         view.shapes.map((s) =>
           s.kind === 'base' ? (
-            <path d={s.d} fill="#ffffff" stroke="var(--color-ink-soft)" stroke-opacity="0.55" stroke-width="0.8" />
+            <path d={s.d} fill="var(--globe-land)" stroke="var(--color-ink-soft)" stroke-opacity="0.55" stroke-width="0.8" />
           ) : (
             <path
               d={s.d}
@@ -100,7 +100,7 @@ const label = `Globe of the countries the work shipped to: ${route
             >
               <span class="pin-dot" aria-hidden="true" />
               <span class="pin-label hand" aria-hidden="true">
-                {s.home ? 'Thailand, I’m here' : s.country}
+                {s.country}{s.home && <span class="pin-aside">, I’m here</span>}
               </span>
             </button>
           </li>
@@ -110,7 +110,7 @@ const label = `Globe of the countries the work shipped to: ${route
   </ul>
 
   <!-- hover / focus tooltip for the pins; positioned by animations.ts -->
-  <div id="map-tip" class="pointer-events-none invisible absolute left-0 top-0 z-20 rounded-lg border-2 border-ink bg-white px-3 py-2 opacity-0">
+  <div id="map-tip" class="pointer-events-none invisible absolute left-0 top-0 z-20 rounded-lg border-2 border-ink bg-card px-3 py-2 opacity-0">
     <p class="hand text-base font-semibold text-accent" data-tip-country></p>
     <p class="hand text-lg text-ink" data-tip-client></p>
   </div>

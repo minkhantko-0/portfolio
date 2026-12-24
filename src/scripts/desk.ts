@@ -106,8 +106,18 @@ export function initDesk() {
     }, 1000 - (Date.now() % 1000));
   }
 
-  // ---------- a note can send you to its building in the town ----------
-  desk.querySelectorAll<HTMLAnchorElement>('[data-town-gate]').forEach((a) => {
+  // ---------- on a phone the papers are a row that scrolls: let the keyboard in ----------
+  const row = desk.querySelector<HTMLElement>('[data-desk-items]');
+  if (row) {
+    const reach = () => {
+      if (row.scrollWidth > row.clientWidth + 1) row.tabIndex = 0;
+      else row.removeAttribute('tabindex');
+    };
+    new ResizeObserver(reach).observe(row);
+  }
+
+  // ---------- a note, or a skill, can send you to its building in the town ----------
+  document.querySelectorAll<HTMLAnchorElement>('[data-town-gate]').forEach((a) => {
     a.addEventListener('click', () => dispatchEvent(new CustomEvent('town:select', { detail: a.dataset.townGate })));
   });
 }

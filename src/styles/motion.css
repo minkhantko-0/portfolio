@@ -71,7 +71,8 @@
 
 /* ---------- hero entrance: CSS-driven, so it never waits on JS or webfonts ----------
    The name paints immediately at full opacity; only the glyphs move, so it is
-   a valid LCP candidate from the very first frame. Characters are split only
+   a valid LCP candidate from the very first frame. The words under it do not
+   animate at all. Characters are split only
    because the name is three words. Reduced motion skips it entirely. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-word {
@@ -81,21 +82,6 @@
     display: inline-block;
     animation: hero-char 0.9s var(--ease-expo) both;
     animation-delay: calc(0.15s + var(--i) * 0.035s);
-  }
-  /* opacity only, no transform: rough-notation anchors its ink to the nearest
-     transformed ancestor, and the highlight in this paragraph must not
-     re-anchor mid-entrance */
-  .hero-tagline {
-    animation: hero-fade 0.5s ease-out 0.65s both;
-  }
-  .hero-cta {
-    animation: hero-rise 0.6s var(--ease-expo) 0.8s both;
-  }
-  .hero-note {
-    animation: hero-slide 0.5s var(--ease-out) 1.05s both;
-  }
-  .hero-cue {
-    animation: hero-fade 0.6s ease-out 1.4s both;
   }
 }
 
@@ -107,45 +93,12 @@
     transform: translateY(0) rotate(0deg);
   }
 }
-@keyframes hero-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes hero-slide {
-  from {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* ---------- the two small overlays: CSS transitions, run for everyone ---------- */
-#email-copied,
+/* ---------- the pin tooltip: CSS transitions, runs for everyone ---------- */
 #map-tip {
   transition:
     opacity var(--t-ui) ease,
     transform var(--t-ui) var(--ease-out),
     visibility 0s linear var(--t-ui);
-}
-#email-copied {
-  transform: translateY(6px);
 }
 #map-tip {
   transform: scale(0.96);
@@ -156,7 +109,6 @@
     translate 0.18s ease-out;
 }
 /* the ID beats Tailwind's `invisible` / `opacity-0` on the same element */
-#email-copied.is-on,
 #map-tip.is-on {
   visibility: visible;
   opacity: 1;
@@ -165,14 +117,10 @@
     transform var(--t-ui) var(--ease-out),
     visibility 0s;
 }
-#email-copied.is-on {
-  transform: translateY(0);
-}
 #map-tip.is-on {
   transform: scale(1);
 }
 @media (prefers-reduced-motion: reduce) {
-  #email-copied,
   #map-tip {
     transition: none;
   }
@@ -196,7 +144,7 @@
 }
 
 ::selection {
-  background: var(--color-marker);
+  background: var(--color-highlight);
   color: var(--color-ink);
 }
 

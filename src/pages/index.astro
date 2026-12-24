@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Spread from '../components/Spread.astro';
+import SelectedWork from '../components/SelectedWork.astro';
+import Experience from '../components/Experience.astro';
 import Desk from '../components/Desk.astro';
 import Town from '../components/Town.astro';
 import Skills from '../components/Skills.astro';
@@ -11,8 +13,10 @@ import Contact from '../components/Contact.astro';
 <Base>
   <main id="content" tabindex="-1">
     <Spread />
-    <Desk />
+    <SelectedWork />
     <Town />
+    <Experience />
+    <Desk />
     <Skills />
     <Education />
     <Contact />

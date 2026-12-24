@@ -1,5 +1,5 @@
 /**
- * The flight: the paper plane flies the route on the globe as the chapters
+ * The flight, for visitors who press "Fly the route" (Experience.astro): the paper plane flies the route on the globe as the chapters
  * scroll past it. One GSAP timeline, scrubbed by the chapters' scroll
  * position, owns everything: the globe turns to follow the plane, the leg's
  * dashed trail draws in behind it, the chapter it lands at is lit, the count
@@ -28,10 +28,8 @@ import type { gsap as Gsap } from 'gsap';
 import type { ScrollTrigger as ST } from 'gsap/ScrollTrigger';
 import type { GlobeHandle } from './scene';
 import { route } from '../data/route';
+import { palettes, currentTheme } from './palette';
 
-const INK = '#22302e';
-const INK_SOFT = '#55645f';
-const PAPER = '#fbfaf5';
 const SEGMENTS = 72;
 
 /** the stops in flying order: home first and last */
@@ -71,10 +69,10 @@ function paperPlane(size: number) {
   const body = new BufferGeometry();
   body.setAttribute('position', new Float32BufferAttribute([...n, ...l, ...c, ...n, ...c, ...r, ...n, ...c, ...k], 3));
   body.computeVertexNormals();
-  const mesh = new Mesh(body, new MeshBasicMaterial({ color: PAPER, side: DoubleSide }));
-  const edges = new LineSegments(new EdgesGeometry(body, 10), new LineBasicMaterial({ color: INK }));
-  g.add(mesh, edges);
-  return g;
+  const paper = new MeshBasicMaterial({ side: DoubleSide });
+  const ink = new LineBasicMaterial();
+  g.add(new Mesh(body, paper), new LineSegments(new EdgesGeometry(body, 10), ink));
+  return { plane: g, paper, ink };
 }
 
 function lonLatOf(v: Vector3) {
@@ -87,17 +85,25 @@ function lonLatOf(v: Vector3) {
   return { lon, lat };
 }
 
-export function startFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigger: typeof ST) {
+export interface Flight {
+  /** the route is open and the globe is beside it: fly with the scroll */
+  start(): void;
+  /** the route is closed: every leg drawn, the plane at home */
+  stop(): void;
+}
+
+export function createFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigger: typeof ST): Flight | undefined {
   const chapters = Array.from(document.querySelectorAll<HTMLElement>('.chapter'));
   const list = document.querySelector<HTMLElement>('.chapters');
   const count = document.querySelector<HTMLElement>('[data-count-current]');
-  const spread = document.querySelector<HTMLElement>('.spread');
+  const journey = document.querySelector<HTMLElement>('.journey');
   if (!chapters.length || !list) return;
 
   // ---------- geometry on the globe ----------
   const rig = new Group();
   globe.surface.add(rig);
   const R = globe.radius;
+  const dashes = new LineDashedMaterial({ dashSize: 6, gapSize: 5, transparent: true, opacity: 0.85 });
   const trails: { line: Line; total: number }[] = [];
   const paths: Vector3[][] = [];
   for (const { from, to } of legs()) {
@@ -108,14 +114,23 @@ export function startFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigger
     // the trail hugs the surface; the plane flies above it
     const ground = arc(a, b, R, 0).pts.map((p) => p.multiplyScalar(1.004));
     const geometry = new BufferGeometry().setFromPoints(ground);
-    const line = new Line(geometry, new LineDashedMaterial({ color: INK_SOFT, dashSize: 6, gapSize: 5, transparent: true, opacity: 0.85 }));
+    const line = new Line(geometry, dashes);
     line.computeLineDistances();
     line.geometry.setDrawRange(0, 0);
     rig.add(line);
     trails.push({ line, total: ground.length });
   }
-  const plane = paperPlane(R * 0.1);
+  const { plane, paper, ink } = paperPlane(R * 0.1);
   rig.add(plane);
+  const dye = () => {
+    const p = palettes[currentTheme()];
+    dashes.color.set(p.inkSoft);
+    paper.color.set(p.sea);
+    ink.color.set(p.ink);
+    globe.invalidate();
+  };
+  dye();
+  addEventListener('theme:change', dye);
 
   const forward = new Vector3();
   const up = new Vector3();
@@ -174,39 +189,46 @@ export function startFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigger
   };
 
   // ---------- scrub, only where the globe is held ----------
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1024px)', () => {
-    spread?.classList.add('flight-live');
-    const proxy = { p: 0 };
-    apply(0);
-    const tween = gsap.to(proxy, {
-      p: 1,
-      ease: 'none',
-      onUpdate: () => apply(proxy.p),
-      scrollTrigger: {
-        trigger: list,
-        start: 'top 62%',
-        end: 'bottom 62%',
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          rollTarget = Math.max(-1, Math.min(1, self.getVelocity() / 2500)) * -0.45;
+  let mm: ReturnType<typeof gsap.matchMedia> | undefined;
+  const start = () => {
+    if (mm) return;
+    mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px)', () => {
+      journey?.classList.add('flight-live');
+      const proxy = { p: 0 };
+      apply(0);
+      const tween = gsap.to(proxy, {
+        p: 1,
+        ease: 'none',
+        onUpdate: () => apply(proxy.p),
+        scrollTrigger: {
+          trigger: list,
+          start: 'top 62%',
+          end: 'bottom 62%',
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            rollTarget = Math.max(-1, Math.min(1, self.getVelocity() / 2500)) * -0.45;
+          },
         },
-      },
+      });
+      return () => {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        journey?.classList.remove('flight-live');
+        setActive(-1);
+        rest();
+      };
     });
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-      spread?.classList.remove('flight-live');
-      setActive(-1);
-    };
-  });
-  mm.add('(max-width: 1023.98px)', () => {
-    // the finished composition: every leg drawn, the plane home
-    rest();
+    ScrollTrigger.refresh();
+  };
+  const stop = () => {
+    mm?.revert();
+    mm = undefined;
+    const home = route.find((s) => s.home);
+    if (home) globe.lookAt(home.lon, home.lat, 0);
     globe.allowIdle(true);
-    if (count) count.textContent = 'home';
-    return () => undefined;
-  });
-  ScrollTrigger.refresh();
+  };
+  rest();
+  return { start, stop };
 }

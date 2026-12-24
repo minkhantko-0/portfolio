@@ -3,8 +3,115 @@
    the whole scene to the width it has (town.ts). Walls hinge up out of the
    footprint with --p (0 flat, 1 standing). */
 .town {
+  --road: color-mix(in srgb, var(--color-ink) 9%, var(--color-card));
+  --road-line: var(--color-card);
+  --wall: var(--color-card);
+  --win: color-mix(in srgb, var(--color-ink) 7%, var(--color-card));
+  --door: var(--color-ink);
   display: grid;
   gap: 2rem;
+}
+.town[hidden] {
+  display: none;
+}
+/* night: roads a step up from the ground, walls another, and every window faintly lit */
+:root[data-theme='dark'] .town {
+  --road: color-mix(in srgb, var(--color-ink) 16%, var(--color-card));
+  --road-line: color-mix(in srgb, var(--color-ink) 45%, var(--color-card));
+  --wall: color-mix(in srgb, var(--color-ink) 9%, var(--color-card));
+  --win: color-mix(in srgb, var(--color-marker) 38%, var(--color-card));
+  --door: var(--color-paper);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .town {
+    --road: color-mix(in srgb, var(--color-ink) 16%, var(--color-card));
+    --road-line: color-mix(in srgb, var(--color-ink) 45%, var(--color-card));
+    --wall: color-mix(in srgb, var(--color-ink) 9%, var(--color-card));
+    --win: color-mix(in srgb, var(--color-marker) 38%, var(--color-card));
+    --door: var(--color-paper);
+  }
+}
+
+/* ---- the row above: one hint, and town or list ---- */
+.town-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.js .town-bar {
+  display: flex;
+}
+.town-hint.is-off {
+  visibility: hidden;
+}
+.town-views {
+  display: inline-flex;
+  flex: none;
+  border: 2px solid var(--color-action);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+.town-views button {
+  min-height: 44px;
+  padding-inline: 1.1rem;
+  font-weight: 600;
+  color: var(--color-action);
+  cursor: pointer;
+}
+.town-views button[aria-pressed='true'] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+.town-views button:focus-visible {
+  outline-offset: -5px;
+}
+
+/* ---- the list ---- */
+.town-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0 3rem;
+}
+.town-list[hidden] {
+  display: none;
+}
+.town-list li {
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--color-line);
+}
+.town-list-line {
+  margin-top: 0.4rem;
+  line-height: 1.5;
+}
+.town-list-stack {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--color-ink-soft);
+}
+.town-list-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1.25rem;
+  margin-top: 0.25rem;
+  color: var(--color-ink-soft);
+}
+.town-list-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--color-action);
+}
+@media (min-width: 768px) {
+  .town-list {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 .town-stage {
   position: relative;
@@ -54,14 +161,14 @@
 }
 .town-map .road {
   fill: none;
-  stroke: var(--surface);
+  stroke: var(--road);
   stroke-width: 36;
   stroke-linejoin: round;
   stroke-linecap: butt;
 }
 .town-map .road-line {
   fill: none;
-  stroke: var(--color-card);
+  stroke: var(--road-line);
   stroke-width: 2;
   stroke-dasharray: 14 12;
 }
@@ -288,7 +395,7 @@
 /* ---- the ink on the faces ---- */
 .face .wall,
 .face .roofing {
-  fill: var(--color-card);
+  fill: var(--wall);
   stroke: var(--color-ink);
   stroke-width: 2;
   stroke-linejoin: round;
@@ -298,7 +405,7 @@
   stroke: none;
 }
 .face .win {
-  fill: var(--surface);
+  fill: var(--win);
   stroke: var(--color-ink);
   stroke-width: 1.2;
   transition: fill 220ms ease;
@@ -309,7 +416,7 @@
   fill: var(--color-marker);
 }
 .face .door {
-  fill: var(--color-ink);
+  fill: var(--door);
   stroke: var(--color-ink);
   stroke-width: 1.2;
 }
@@ -317,7 +424,7 @@
   fill: var(--surface-accent);
 }
 .face .knob {
-  fill: var(--color-paper);
+  fill: var(--color-marker);
 }
 .face .door.glass + .knob {
   fill: var(--color-ink);
@@ -406,14 +513,18 @@
   font-size: 10.5px;
   letter-spacing: 0.04em;
 }
+/* the one screen that is dark by day too */
 .face .ticker {
-  fill: var(--color-ink);
+  fill: #18233d;
+}
+.bb .coin-text {
+  fill: #18233d;
 }
 .face .ticker-text {
   font-family: var(--font-sans);
   font-size: 8px;
   font-weight: 800;
-  fill: var(--color-marker);
+  fill: #f6d354;
 }
 .face .dish {
   fill: var(--color-card);
@@ -538,7 +649,8 @@
   transition:
     background-color var(--t-hover) ease,
     color var(--t-hover) ease,
-    border-color var(--t-hover) ease;
+    border-color var(--t-hover) ease,
+    opacity var(--t-hover) ease;
 }
 .bld-tag::after {
   content: '';
@@ -548,6 +660,9 @@
   width: 1.5px;
   height: 0.55rem;
   background: var(--color-ink);
+}
+.bld-tag.is-cut {
+  opacity: 0;
 }
 .bld.is-hover .bld-tag,
 .bld.is-active .bld-tag {
@@ -612,8 +727,11 @@
   left: 2.6rem;
   bottom: 1.4rem;
 }
+.bb-coin .bb-in {
+  left: 3.4rem;
+  bottom: 0.4rem;
+}
 .bb-sparkles .bb-in,
-.bb-coin .bb-in,
 .bb-banner .bb-in {
   bottom: 1.5rem;
 }
@@ -816,20 +934,21 @@
   display: flex;
 }
 .town-count {
-  min-width: 4.5rem;
+  min-width: 5rem;
   text-align: center;
-  font-size: 1.125rem;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
   color: var(--color-ink-soft);
 }
 .town-arrow {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 2px solid var(--color-ink);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--color-action);
   border-radius: 50%;
   background: var(--color-card);
-  color: var(--color-ink);
+  color: var(--color-action);
   font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
@@ -843,8 +962,8 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .town-arrow:hover {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-action);
+    color: var(--color-on-action);
   }
 }
 .town-card-frame {
@@ -875,11 +994,13 @@
   place-items: center;
 }
 .town-phone {
-  width: min(100%, 8.5rem);
+  width: min(100%, 11rem);
 }
 .town-title {
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  text-wrap: balance;
   line-height: 1.25;
 }
 .town-meta {
@@ -908,13 +1029,29 @@
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+.town-chips .chip {
+  font-family: var(--font-mono);
+}
+.town-study {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-action);
+}
+.town-title .arrow {
+  font-family: var(--font-sans);
+}
+.town-title a {
+  color: var(--color-action);
+}
+.store-link {
+  min-height: 44px;
+  color: var(--color-action);
+}
 .town-stores {
   margin-top: 0.7rem;
-}
-.town-life {
-  margin-top: 1rem;
-  font-size: 1rem;
-  color: var(--color-ink-soft);
 }
 @media (prefers-reduced-motion: no-preference) {
   .town-card.is-active {
@@ -937,7 +1074,7 @@
   }
 }
 .town-hint {
-  margin: 0 0 0.25rem;
+  margin: 0;
   font-size: 1.125rem;
   color: var(--color-ink-soft);
 }
@@ -960,6 +1097,10 @@
     align-items: start;
     gap: 2.5rem;
   }
+  /* the card is only as tall as the town: the words first, the drawing after */
+  .town-screen {
+    order: 1;
+  }
 }
 /* narrower: the sheet is wider than the screen and pans sideways; the card sits under it */
 @media (max-width: 1023.98px) {
@@ -976,10 +1117,6 @@
   }
   .town-scene {
     width: 680px;
-  }
-  .town-hint {
-    position: sticky;
-    left: 0;
   }
   .town-card {
     grid-template-columns: minmax(0, 11rem) 1fr;

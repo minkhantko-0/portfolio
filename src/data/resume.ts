@@ -1,83 +1,20 @@
 export const profile = {
   name: "Min Khant Ko",
-  title: "Full-stack engineer",
+  title: "Full-Stack Engineer",
+  /** how he works, for the About notebook; each line restates a job or highlight below */
+  working: [
+    "Scope first: goals become a technical roadmap.",
+    "Back-end and front-end, through to deployment.",
+    "Small teams, with code reviews and mentoring.",
+  ],
   availability: "Available for consulting, and open to the right full-time role.",
   summary:
-    "I build and ship web and mobile products end-to-end — React and React Native up front, Node.js and Python behind the scenes, AWS and multi-cloud underneath. Five years across fintech, healthcare, SaaS, and e-commerce, working with multiple NGOs and non-profit healthcare organizations along the way — leading small teams, integrating AI services, and delivering production-ready products under tight deadlines. Currently based in Thailand, working remotely.",
+    "I build and ship web and mobile products end to end: React and React Native up front, Node.js and Python behind the scenes, AWS and multi-cloud underneath. Five years across fintech, healthcare, SaaS, and e-commerce, working with multiple NGOs and non-profit healthcare organizations along the way. I lead small teams, integrate AI services, and deliver production-ready products under tight deadlines. I’m based in Bangkok and work remotely.",
   email: "th.minkhantko@gmail.com",
   phone: "+66951045725",
   linkedin: "https://www.linkedin.com/in/min-khant-ko-b846b0247/",
   github: "https://github.com/minkhantko-0",
   cvFile: "/minkhantko_cv_fullstack_engineer.pdf",
-};
-
-/** lon/lat markers for the hero map (projected at build time); dx/dy are label offsets in px */
-export const mapMarkers = {
-  clients: [
-    {
-      name: "Myanmar",
-      id: "104",
-      lon: 96.0,
-      lat: 21.0,
-      dx: -84,
-      dy: -10,
-      client: "KBZ Bank · MyanCare",
-    },
-    {
-      name: "Japan",
-      id: "392",
-      lon: 138.2,
-      lat: 36.2,
-      dx: 16,
-      dy: -4,
-      client: "a private client",
-    },
-    {
-      name: "Singapore",
-      id: "702",
-      lon: 103.8,
-      lat: 1.35,
-      dx: 14,
-      dy: 20,
-      client: "Partipost",
-    },
-    {
-      name: "France",
-      id: "250",
-      lon: 2.2,
-      lat: 46.6,
-      dx: 14,
-      dy: -10,
-      client: "B4Purpose",
-    },
-    {
-      name: "Czechia",
-      id: "203",
-      lon: 14.4,
-      lat: 50.1,
-      dx: 14,
-      dy: -10,
-      client: "Voix Advisory · Prague",
-    },
-    {
-      name: "USA",
-      id: "840",
-      lon: -98.5,
-      lat: 39.8,
-      dx: -18,
-      dy: 28,
-      client: "OYA Health · Social Lady",
-    },
-  ],
-  home: {
-    name: "Thailand",
-    id: "764",
-    lon: 100.9,
-    lat: 15.3,
-    dx: -64,
-    dy: 40,
-    client: "I’m currently here",
-  },
 };
 
 /** each highlight is an object on the desk (Desk.astro): the drawing it
@@ -95,12 +32,12 @@ export const highlights: Highlight[] = [
     desk: { kind: "note", project: "kbz" },
   },
   {
-    text: "Led cloud & DevOps strategy across AWS, Azure, GCP, Cloudflare, and Hostinger for the Benchmarkps monitoring system.",
+    text: "Led cloud and DevOps strategy across AWS, Azure, GCP, Cloudflare, and Hostinger for the Benchmark clinical platform.",
     note: "multi-cloud, for real",
     desk: { kind: "clouds", project: "benchmark" },
   },
   {
-    text: "Built and owned both back-end and front-end for 4+ production products across fintech, healthcare, and real estate.",
+    text: "Built and owned both the back-end and front-end for 4+ production products across fintech, healthcare, and real estate.",
     note: "full ownership",
     desk: { kind: "stack" },
   },
@@ -110,7 +47,7 @@ export const highlights: Highlight[] = [
     desk: { kind: "chart", project: "benchmark" },
   },
   {
-    text: "Delivered a digital banking MVP (React Native + Node.js) in 2 weeks — and its admin panel in under 2 days.",
+    text: "Delivered a digital banking MVP (React Native + Node.js) in 2 weeks, and its admin panel in under 2 days.",
     note: "yes, really → 2 weeks",
     desk: { kind: "calendar", project: "meral" },
   },
@@ -128,6 +65,8 @@ export interface Job {
   url?: string;
   period: string;
   location: string;
+  /** the row's one line, readable without opening it */
+  line: string;
   bullets: string[];
   /** phrases inside bullets to hand-annotate; type maps to rough-notation */
   annotate?: { phrase: string; type: "underline" | "highlight" }[];
@@ -140,9 +79,10 @@ export const experience: Job[] = [
     url: "https://www.voiximpact.com/",
     period: "Jun 2026 – Present",
     location: "Prague, Czechia (Remote)",
+    line: "Websites, registration workflows, and AI automations for businesses, NGOs, and non-profits.",
     bullets: [
-      "Provide web development consulting to businesses, NGOs, and non-profit organizations — scoping requirements and translating business goals into technical roadmaps.",
-      "Design, build, and ship client web projects end-to-end: landing pages, customer registration workflows, and AI-powered automations.",
+      "Provide web development consulting to businesses, NGOs, and non-profit organizations, scoping requirements and translating business goals into technical roadmaps.",
+      "Design, build, and ship client web projects end to end: landing pages, customer registration workflows, and AI-powered automations.",
       "Advise on technology selection, performance, SEO, and deployment strategy, with ongoing maintenance and support.",
     ],
     annotate: [
@@ -155,37 +95,40 @@ export const experience: Job[] = [
     url: "https://www.partipost.com/",
     period: "Mar 2026 – Present",
     location: "Singapore (Remote)",
+    line: "The Partipost mobile app’s integrations and the Campaign Manager portal brands use.",
     bullets: [
-      "Develop and maintain back-end API integrations for the Partipost mobile app — contract schemas, data-fetching patterns, the works.",
+      "Develop and maintain back-end API integrations for the Partipost mobile app: contract schemas, data-fetching patterns, the works.",
       "Maintain and enhance the Campaign Manager web portal used by brands and agencies, across rendering logic and API consumption layers.",
       "Ship responsive UI and shared component-library contributions with product, design, and back-end teams in an agile cycle.",
     ],
     annotate: [{ phrase: "Campaign Manager", type: "underline" }],
   },
   {
-    role: "Supervising Full Stack Developer",
+    role: "Supervising Full-Stack Developer",
     company: "KBZ Bank",
     url: "https://www.kbzbank.com/en/",
     period: "Oct 2024 – Mar 2026",
     location: "Myanmar",
+    line: "Led the back-end of the bank’s first AI product and supervised a front-end team.",
     bullets: [
-      "Architected and led back-end development of the bank’s first AI-integrated product — AWS Bedrock, Lambda, S3, EventBridge — from API design to infrastructure provisioning.",
+      "Architected and led back-end development of the bank’s first AI-integrated product (AWS Bedrock, Lambda, S3, and EventBridge), from API design to infrastructure provisioning.",
       "Designed RESTful APIs and back-end services for the Employee Loan Project with strict database-security and access-control policies.",
       "Ran end-to-end delivery of the Earthquake Home Loan Project: server-side logic, deployment pipeline, third-party integrations, and front-end delivery.",
       "Upgraded Firebase Cloud Messaging from legacy APIs to HTTP v1, improving push-notification reliability.",
-      "Supervised and mentored a team of front-end developers — code reviews, coding standards, the occasional pep talk.",
+      "Supervised and mentored a team of front-end developers: code reviews, coding standards, and the occasional pep talk.",
     ],
     annotate: [{ phrase: "first AI-integrated product", type: "highlight" }],
   },
   {
-    role: "Cloud & DevOps Consultant / Full Stack Developer",
+    role: "Cloud & DevOps Consultant / Full-Stack Developer",
     company: "TwoSteps.ai",
     url: "https://twosteps.ai/",
     period: "Apr 2024 – Oct 2024",
     location: "Remote (Contract)",
+    line: "Cloud architecture and monitoring for Benchmark, a clinical platform, on a team of four.",
     bullets: [
-      "Most experienced cloud engineer on a team of four — hands-on architecture guidance across AWS, Azure, GCP, Cloudflare, and Hostinger VPS.",
-      "Co-built Benchmarkps, an internal performance-monitoring system, focusing on the Node.js / Nest.js back-end services.",
+      "Most experienced cloud engineer on a team of four, with hands-on architecture guidance across AWS, Azure, GCP, Cloudflare, and Hostinger VPS.",
+      "Co-built Benchmark, a clinical performance platform for physiotherapists, focusing on the Node.js and Nest.js back-end services.",
       "Designed the ELK observability stack: real-time log aggregation, alerting, and performance dashboards.",
       "Provisioned AWS (EC2, ECS, ALB, RDS) and Azure infrastructure with Docker-based CI/CD pipelines.",
       "Locked down PostgreSQL and MongoDB with database-security and access-control policies; fronted everything with Cloudflare WAF.",
@@ -193,16 +136,17 @@ export const experience: Job[] = [
     annotate: [{ phrase: "ELK observability stack", type: "underline" }],
   },
   {
-    role: "Full Stack Developer",
+    role: "Full-Stack Developer",
     company: "MyanCare Telemedicine",
     url: "https://myancare.org/",
     period: "Feb 2022 – Oct 2024",
     location: "Myanmar",
+    line: "Owned the back-end of a telehealth app with 700+ doctors.",
     bullets: [
-      "Owned the back-end of the MyanCare TeleHealth app: REST APIs with Node.js/Express, PostgreSQL stored procedures, RBAC, and data-encryption policies.",
-      "Handled both React front-end and Node.js back-end, keeping API contracts consistent between layers.",
+      "Owned the back-end of the MyanCare TeleHealth App: REST APIs with Node.js and Express.js, PostgreSQL stored procedures, RBAC, and data-encryption policies.",
+      "Handled both the React front-end and Node.js back-end, keeping API contracts consistent between layers.",
       "Built business logic, schema migrations, and back-end services for the YinThway Call Center; reviewed code and mentored peers.",
-      "Led full-stack maintenance of the YCare POS system — critical bug fixes, SQL optimisation, new features end-to-end.",
+      "Led full-stack maintenance of the YCare POS system: critical bug fixes, SQL optimization, and new features end to end.",
       "Sole developer on a cross-platform React Native app with a tRPC back-end for a Japanese client.",
     ],
     annotate: [{ phrase: "Sole developer", type: "highlight" }],
@@ -226,9 +170,9 @@ export const projects: Project[] = [
   {
     name: "KBZ Wiki — AI-Powered Bank Agent",
     about:
-      "An AI-powered bank agent that answers anything about KBZ Bank — always up to date on policies, announcements, loan changes, and new releases.",
+      "An AI-powered bank agent that answers anything about KBZ Bank, always up to date on policies, announcements, loan changes, and new releases.",
     description:
-      "Led back-end architecture and cloud infrastructure for the bank’s first AI product. RESTful APIs, business logic, and end-to-end front-end team delivery.",
+      "Led back-end architecture and cloud infrastructure for the bank’s first AI product. Built its RESTful APIs and business logic, and supervised the front-end team.",
     tech: [
       "AWS Bedrock",
       "Lambda",
@@ -239,12 +183,12 @@ export const projects: Project[] = [
     ],
     link: "https://kbzwiki.kbzbank.com/",
     flagship: true,
-    note: "this one’s my favourite",
+    note: "this one’s my favorite",
   },
   {
     name: "HollywoodPest — Entertainment News Media",
     about:
-      "A celebrity and entertainment news site: breaking news, celebs, sports and viral stories, plus its own Originals video shows.",
+      "A celebrity and entertainment news site: breaking news, celebrities, sports, and viral stories, plus its own Originals video shows.",
     description:
       "Sole developer, from design to launch. An Astro site built to static pages on Cloudflare, a Sanity Studio newsroom with scheduled publishing and automatic redirects, Turnstile-protected news-tip forms, nightly backups, and structured data for Google and AI search.",
     tech: ["Astro", "Sanity CMS", "TypeScript", "Tailwind CSS", "Cloudflare Workers", "D1", "R2", "Pagefind"],
@@ -256,7 +200,7 @@ export const projects: Project[] = [
     about:
       "A clinical performance platform that lets physiotherapists objectively measure patient progress, benchmark results, and generate data-driven rehabilitation plans.",
     description:
-      "Back-end API services, ELK-based observability stack, and multi-cloud infrastructure. Team of 4.",
+      "Back-end API services, an ELK-based observability stack, and multi-cloud infrastructure. Team of 4.",
     tech: [
       "Nest.js",
       "PostgreSQL",
@@ -271,7 +215,7 @@ export const projects: Project[] = [
   {
     name: "MyanCare TeleHealth App",
     about:
-      "Myanmar’s leading telehealth app — advice, diagnosis, treatment, and prescriptions from home, with 700+ top-rated doctors across specialties via video, audio, and text.",
+      "Myanmar’s leading telehealth app: advice, diagnosis, treatment, and prescriptions from home, with 700+ top-rated doctors across specialties via video, audio, and text.",
     description:
       "Owned the full back-end: REST API design, PostgreSQL schema and stored procedures, RBAC, and data-encryption policies. Contributed to the React front-end too.",
     tech: [
@@ -293,8 +237,8 @@ export const projects: Project[] = [
     about:
       "A national non-governmental healthcare organization operating in Myanmar since 2022.",
     description:
-      "Web development consultant across multiple projects — advising on and delivering websites and web tooling for the organization.",
-    tech: ["Web Development", "Consulting", "React", "Express.js", "Node.js", "MongoDB"],
+      "Advised on and delivered websites and web tooling across multiple projects.",
+    tech: ["React", "Express.js", "Node.js", "MongoDB"],
     link: "https://schmyanmar.org/",
   },
   {
@@ -302,8 +246,8 @@ export const projects: Project[] = [
     about:
       "A longevity and preventive-wellness platform blending evidence-based primary care with lifestyle medicine and health-optimization technology.",
     description:
-      "Revamped the landing page website and rebuilt the customer registration workflow.",
-    tech: ["Web Development", "UX", "SEO", "Next.js", "Google Cloud"],
+      "Revamped the landing page and rebuilt the customer registration workflow.",
+    tech: ["Next.js", "Google Cloud"],
     link: "https://oya.health/",
   },
   {
@@ -312,14 +256,14 @@ export const projects: Project[] = [
       "A digital and technology company helping businesses grow, scale, and reach their full potential.",
     description:
       "Built an AI-powered daily email digest that summarizes incoming mail, so potential high-value inquiries never get lost in a crowded inbox.",
-    tech: ["AI", "Automation", "n8n", "OpenAI", "LLM", "Outlook Mail API", "Hostinger Cloud"],
+    tech: ["n8n", "OpenAI", "Outlook Mail API", "Hostinger Cloud"],
     link: "https://social-lady.com/",
   },
   {
     name: "Meral Myanmar — Digital Banking",
     about: "A digital banking startup building the future of finance in Myanmar.",
     description:
-      "Designed the Node.js/Express + PostgreSQL API layer. Led a junior dev to ship the React Native MVP in 2 weeks; built the Next.js admin panel in under 2 days.",
+      "Designed the Node.js, Express.js, and PostgreSQL API layer. Led a junior developer to ship the React Native MVP in 2 weeks; built the Next.js admin panel in under 2 days.",
     tech: ["React Native", "Next.js", "Express.js", "PostgreSQL", "Clerk"],
     note: "MVP in 2 weeks",
   },
@@ -351,7 +295,7 @@ export const projects: Project[] = [
     about:
       "Myanmar’s smartest real-estate technology platform for agents, companies, and individuals.",
     description:
-      "Nest.js back-end with PostgreSQL alongside the React Native app — plus the platform website. Shipped Android and iOS MVPs with a teammate and a UI/UX designer.",
+      "Nest.js back-end with PostgreSQL alongside the React Native app, plus the platform website. Shipped Android and iOS MVPs with a teammate and a UI/UX designer.",
     tech: ["React Native", "Next.js", "TypeScript", "Nest.js", "PostgreSQL"],
     link: "https://z8-re.com/",
     stores: {
@@ -362,68 +306,40 @@ export const projects: Project[] = [
   },
 ];
 
-export const skills: { group: string; items: string[]; note?: string }[] = [
+/**
+ * Only skills a project above can prove. `tech` lists the tags to look for in
+ * projects[].tech; Skills.astro finds the projects and links to them, and the
+ * build fails if a skill has none.
+ */
+export const skills: { group: string; items: { name: string; tech: string[] }[] }[] = [
   {
-    group: "Languages",
-    items: ["JavaScript", "TypeScript", "Python", "C#", "SQL"],
-  },
-  {
-    group: "Front-End & Mobile",
-    items: ["React", "React Native", "Next.js", "Angular 8+"],
-  },
-  {
-    group: "Back-End",
+    group: "Web and mobile",
     items: [
-      "Node.js",
-      "Nest.js",
-      "Express.js",
-      "FastAPI",
-      "Hono",
-      "Bun",
-      ".NET Core",
+      { name: "React", tech: ["React"] },
+      { name: "React Native", tech: ["React Native"] },
+      { name: "Next.js", tech: ["Next.js"] },
+      { name: "TypeScript", tech: ["TypeScript"] },
+      { name: "Astro", tech: ["Astro"] },
     ],
   },
   {
-    group: "AI & LLM",
-    items: ["LangChain", "LangGraph", "AWS Bedrock", "S3 Vector Store"],
-  },
-  {
-    group: "Databases",
+    group: "Back-end and data",
     items: [
-      "PostgreSQL",
-      "MySQL",
-      "MSSQL",
-      "MongoDB",
-      "DynamoDB",
-      "Firestore",
-      "Redis",
-    ],
-    note: "ask me about stored procedures",
-  },
-  {
-    group: "Cloud & DevOps",
-    items: [
-      "AWS (Lambda, ECS, RDS…)",
-      "Azure",
-      "GCP",
-      "Cloudflare",
-      "Docker",
-      "CI/CD",
+      { name: "Node.js, Express.js", tech: ["Node.js", "Express.js"] },
+      { name: "Nest.js", tech: ["Nest.js"] },
+      { name: "tRPC", tech: ["tRPC"] },
+      { name: "PostgreSQL", tech: ["PostgreSQL"] },
+      { name: "MongoDB", tech: ["MongoDB"] },
     ],
   },
   {
-    group: "Observability",
-    items: ["Elasticsearch", "Kibana", "Logstash", "Prometheus", "Grafana"],
-  },
-  {
-    group: "Practices",
+    group: "Cloud and AI",
     items: [
-      "REST APIs",
-      "tRPC",
-      "OpenAPI/Swagger",
-      "Code Review",
-      "Agile/Scrum",
-      "SEO",
+      { name: "AWS", tech: ["AWS", "AWS Bedrock", "Lambda", "EventBridge"] },
+      { name: "Cloudflare", tech: ["Cloudflare Workers"] },
+      { name: "Docker", tech: ["Docker"] },
+      { name: "Elasticsearch, Kibana", tech: ["Elasticsearch", "Kibana"] },
+      { name: "OpenAI, n8n", tech: ["OpenAI", "n8n"] },
     ],
   },
 ];
@@ -433,9 +349,9 @@ export const education = {
       completed degree without also restoring `alumniOf` in Base.astro. */
   degree: "Studied Information and Communication Technology",
   school: "University of Technology (Yadanapon Cyber City)",
-  period: "Jul 2018 – 2021",
+  period: "Jul 2018 – Jul 2021",
   notes: [
-    "Computer science fundamentals, algorithms, databases, software engineering.",
+    "Computer science fundamentals, algorithms, databases, and software engineering.",
     "Second prize in a university Arduino prototype contest.",
     "Left in 2021 to pursue a full-time software development career.",
   ],

@@ -1,100 +1,48 @@
-/* ---------- the first spread: name, hero copy, chapters, held globe ---------- */
+/* ---------- the first screen: name, hero copy, globe ---------- */
 .hero-name {
   font-size: clamp(2.6rem, 7.8vw, 7.5rem);
   letter-spacing: -0.01em;
   line-height: 1.05;
 }
 
-.spread-grid {
+.spread {
   display: grid;
-  gap: 2.5rem;
-  margin-top: 1.5rem;
-}
-.globe-stage {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  gap: 2rem;
+  align-items: center;
+  padding-block: 2.5rem 1rem;
 }
 .globe {
-  width: min(100%, 40svh);
+  width: min(100%, 68vw, 22rem);
   margin-inline: auto;
 }
-.chapter {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: 1.5rem;
-}
-.chapters-head {
-  padding-top: 2rem;
-}
-
-@media (max-width: 1023.98px) {
-  /* phones and tablets see the finished composition: the globe once, under
-     the hero, then the chapters as a plain column (the held stage is a
-     desktop device; a globe pinned over a phone screen covers the text) */
-  .globe {
-    width: min(100%, 72vw, 46svh);
-  }
-  .chapter {
-    min-height: 0;
-    padding-block: 1.75rem;
-  }
-  /* the pins' own labels say it; a legend here would read as a label above the chapters */
-  .globe-legend {
-    display: none;
-  }
-}
-
 @media (min-width: 1024px) {
-  .spread-grid {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    grid-template-rows: auto auto;
-    column-gap: 3.5rem;
-    margin-top: 2rem;
+  .spread {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 2.5rem;
+    min-height: min(calc(100svh - var(--nav-h)), 42rem);
+    padding-block: 2rem;
   }
-  .spread-hero {
-    grid-column: 1;
-    grid-row: 1;
-    min-height: calc(100svh - 15rem);
-    padding-top: 1rem;
-  }
-  .spread-chapters {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  .spread-globe {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  /* held for the whole spread. The globe is sized by the height the screen
-     actually has under the name, sits just under it on the first screen, and
-     moves to the middle of the screen once the stage sticks (animations.ts
-     flags that with .is-stuck; the padding eases there) */
-  .globe-stage {
-    --globe-size: min(42rem, calc(100svh - 24rem));
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    justify-content: flex-start;
-    padding-top: 1.5rem;
-    transition: padding-top 600ms var(--ease-out);
-  }
-  .globe-stage.is-stuck {
-    padding-top: calc((100svh - var(--globe-size) - 5.5rem) / 2);
+  .hero-name {
+    font-size: min(7.4vw, 6.5rem);
   }
   .globe {
-    width: min(100%, var(--globe-size));
+    width: min(100%, 24rem);
   }
-  .chapter {
-    min-height: 56svh;
-    padding-block: 2rem;
-    transition: opacity var(--t-ui) ease;
-  }
-  /* while the flight is live, the stop the plane is at is the lit one; the
-     others stay readable (ink at 70% on paper still clears 4.5:1) */
-  .flight-live .chapter:not(.is-active) {
-    opacity: 0.7;
+}
+
+/* the drawn globe's paper; the 3D one repeats these in globe/palette.ts */
+.globe {
+  --globe-sea: #fbf9f2;
+  --globe-land: #ffffff;
+}
+[data-theme='dark'] .globe {
+  --globe-sea: #16232d;
+  --globe-land: #263844;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .globe {
+    --globe-sea: #16232d;
+    --globe-land: #263844;
   }
 }
 
@@ -198,6 +146,12 @@
   bottom: 100%;
   left: 50%;
   translate: -50% 8px;
+}
+/* no room for the aside on a small globe */
+@media (max-width: 1023.98px) {
+  .pin-aside {
+    display: none;
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .pin:hover .pin-dot {

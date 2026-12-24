@@ -2,15 +2,14 @@ import type { RoughAnnotationType } from 'rough-notation/lib/model';
 import { initTilt } from './tilt';
 import { initTown } from './town';
 import { initDesk } from './desk';
+import type { Flight } from '../globe/flight';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// theme colors come from the CSS custom properties so the palette lives in one place
-const themeVar = (name: string, fallback: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-const ACCENT = themeVar('--color-accent', '#0f766e');
-const MARKER = themeVar('--color-marker', '#fcc419');
-const HOME = themeVar('--color-home', '#e0a80d');
+// ink is named, not copied: the drawn strokes hold the custom property itself,
+// so what is already on the page changes colour with the theme
+const ACCENT = 'var(--color-accent)';
+const HIGHLIGHT = 'var(--color-highlight)';
 
 // This module is running, so the inline watchdog in Base.astro, which strips
 // `.js` to un-hide every [data-enter] block if the bundle never arrives, has
@@ -82,14 +81,17 @@ async function initMotion() {
   // ---------- hero underline: drawn once the letters have landed ----------
   {
     const underlinePaths = document.querySelectorAll<SVGPathElement>('#hero-underline .draw-path');
-    underlinePaths.forEach(prepDraw);
-    gsap.to(underlinePaths, {
-      strokeDashoffset: 0,
-      duration: 0.7,
-      stagger: 0.15,
-      ease: 'power1.inOut',
-      delay: 0.7,
-    });
+    // the case pages have no hero
+    if (underlinePaths.length) {
+      underlinePaths.forEach(prepDraw);
+      gsap.to(underlinePaths, {
+        strokeDashoffset: 0,
+        duration: 0.7,
+        stagger: 0.15,
+        ease: 'power1.inOut',
+        delay: 0.7,
+      });
+    }
   }
 
   // the font swap changes layout heights, so trigger positions computed at
@@ -204,6 +206,89 @@ const motionReady = prefersReducedMotion
       // GSAP's chunk did not arrive: the page simply stands still
     });
 
+// ---------- the route: closed until asked for; the one globe moves in beside it ----------
+let flight: Flight | undefined;
+const route = document.querySelector<HTMLElement>('[data-route]');
+const wide = matchMedia('(min-width: 1024px)');
+const smooth: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+const isRouteOpen = () => !!route?.classList.contains('is-open');
+const stops = Array.from(document.querySelectorAll<HTMLDetailsElement>('.chapter details'));
+/** heights changed: every scroll trigger below is stale */
+const remeasure = () => void motionLoaded.then(({ ScrollTrigger }) => ScrollTrigger.refresh());
+
+/** scroll once the page has its new height: a ScrollTrigger refresh cancels a
+ *  smooth scroll that is already under way */
+const scrollSoon = (el: HTMLElement, block: ScrollLogicalPosition) =>
+  setTimeout(() => el.scrollIntoView({ behavior: smooth, block }), 150);
+
+/** the globe sits in the hero, or beside the open route on a wide screen */
+const placeGlobe = () => {
+  const globe = document.getElementById('globe');
+  const home = document.querySelector<HTMLElement>('[data-globe-home]');
+  const slot = document.querySelector<HTMLElement>('[data-globe-slot]');
+  if (!globe || !home || !slot) return;
+  const to = isRouteOpen() && wide.matches ? slot : home;
+  if (globe.parentElement === to) return;
+  home.querySelector('.globe-copy')?.remove();
+  if (to === slot) {
+    // the hero keeps a copy of the drawing, so scrolling back up finds no hole
+    const copy = document.createElement('div');
+    copy.className = 'globe globe-copy';
+    copy.setAttribute('aria-hidden', 'true');
+    const drawing = globe.querySelector('#globe-svg')?.cloneNode(true) as SVGElement | undefined;
+    drawing?.removeAttribute('id');
+    if (drawing) copy.append(drawing);
+    home.append(copy);
+  }
+  to.prepend(globe);
+};
+
+const setRoute = (open: boolean) => {
+  if (!route) return;
+  route.classList.toggle('is-open', open);
+  const toggle = route.querySelector<HTMLButtonElement>('[data-route-toggle]');
+  toggle?.setAttribute('aria-expanded', String(open));
+  placeGlobe();
+  if (open) flight?.start();
+  else flight?.stop();
+  remeasure();
+};
+
+const openStop = (id: string) => {
+  const chapter = document.querySelector<HTMLElement>(`.chapter[data-stop="${id}"]`);
+  if (!chapter) return;
+  if (!isRouteOpen()) setRoute(true);
+  const details = chapter.querySelector('details');
+  if (details) details.open = true;
+  scrollSoon(chapter, wide.matches ? 'center' : 'start');
+};
+
+if (route) {
+  // a stop is a heading that opens on a phone, and simply open on a wide screen
+  const layStops = () => {
+    stops.forEach((d) => (d.open = wide.matches));
+    placeGlobe();
+  };
+  layStops();
+  wide.addEventListener('change', layStops);
+  stops.forEach((d) =>
+    d.querySelector('summary')?.addEventListener('click', (e) => {
+      if (wide.matches) e.preventDefault();
+    })
+  );
+  route.querySelector('[data-route-toggle]')?.addEventListener('click', () => {
+    const open = !isRouteOpen();
+    setRoute(open);
+    if (open) scrollSoon(route, 'start');
+  });
+  route.querySelector('[data-route-close]')?.addEventListener('click', () => {
+    setRoute(false);
+    route.scrollIntoView({ behavior: 'instant', block: 'center' });
+    route.querySelector<HTMLElement>('[data-route-toggle]')?.focus({ preventScroll: true });
+  });
+  document.querySelectorAll('.job details, .chapter details').forEach((d) => d.addEventListener('toggle', remeasure));
+}
+
 // ---------- the 3D globe: on the visitor's first move, or well after load if they never move ----------
 // Reduced motion, Save-Data and no-WebGL visitors keep the drawn globe, which is
 // the finished composition anyway. The module (Three.js inside) is its own chunk,
@@ -224,8 +309,9 @@ const motionReady = prefersReducedMotion
           window.__globe = globe;
           root.dispatchEvent(new CustomEvent('globe:live'));
           // the flight needs both the globe and the scroll engine
-          const [{ gsap, ScrollTrigger }, { startFlight }] = await Promise.all([motionLoaded, import('../globe/flight')]);
-          startFlight(globe, gsap, ScrollTrigger);
+          const [{ gsap, ScrollTrigger }, { createFlight }] = await Promise.all([motionLoaded, import('../globe/flight')]);
+          flight = createFlight(globe, gsap, ScrollTrigger);
+          if (isRouteOpen()) flight?.start();
         })
         .catch(() => {
           // no WebGL, or the texture failed: the drawing stays
@@ -239,23 +325,6 @@ const motionReady = prefersReducedMotion
     };
     signs.forEach((ev) => addEventListener(ev, onSign, { passive: true, once: false }));
     setTimeout(onSign, 8000);
-  }
-}
-
-// ---------- the held globe: flag the stage once it has stuck to the top ----------
-// (CSS moves the globe from under the name to the middle of the screen)
-{
-  const column = document.querySelector<HTMLElement>('.spread-globe');
-  const stage = column?.querySelector<HTMLElement>('.globe-stage');
-  if (column && stage && 'IntersectionObserver' in window) {
-    const sentinel = document.createElement('div');
-    sentinel.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none'; // taste-skill-ignore: a probe, not a rule
-    column.style.position = 'relative';
-    column.prepend(sentinel);
-    new IntersectionObserver(
-      ([e]) => stage.classList.toggle('is-stuck', !e.isIntersecting && e.boundingClientRect.top < 0),
-      { threshold: 0 }
-    ).observe(sentinel);
   }
 }
 
@@ -328,27 +397,7 @@ if (CSS.supports('animation-timeline: view()') && !prefersReducedMotion) {
   }
 }
 
-// ---------- email button: mailto can silently no-op without a mail client,
-// so clicking also copies the address and confirms it ----------
-const emailBtn = document.getElementById('email-btn');
-const emailCopied = document.getElementById('email-copied');
-let copiedTimer: ReturnType<typeof setTimeout>;
-emailBtn?.addEventListener('click', () => {
-  navigator.clipboard?.writeText(emailBtn.dataset.email || '').catch(() => {});
-  if (!emailCopied) return;
-  // #email-copied is role="status": writing the text here is what announces it.
-  emailCopied.textContent = 'copied!';
-  emailCopied.classList.add('is-on');
-  clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => {
-    emailCopied.classList.remove('is-on');
-    setTimeout(() => {
-      emailCopied.textContent = '';
-    }, 300);
-  }, 1600);
-});
-
-// ---------- globe pins: hover or focus names the client; press jumps to the chapter ----------
+// ---------- globe pins: hover or focus names the client; press opens the route at that stop ----------
 {
   const globe = document.getElementById('globe');
   const tip = document.getElementById('map-tip');
@@ -358,7 +407,7 @@ emailBtn?.addEventListener('click', () => {
     const show = (pin: HTMLElement) => {
       countryEl.textContent = pin.dataset.country || '';
       clientEl.textContent = pin.dataset.client || '';
-      countryEl.style.color = 'home' in pin.dataset ? HOME : ACCENT;
+      countryEl.style.color = 'home' in pin.dataset ? 'var(--color-ink)' : ACCENT;
       // park the tip beside the pin, on whichever side has room
       const g = globe.getBoundingClientRect();
       const r = pin.getBoundingClientRect();
@@ -375,8 +424,8 @@ emailBtn?.addEventListener('click', () => {
       pin.addEventListener('focus', () => show(pin));
       pin.addEventListener('blur', hide);
       pin.addEventListener('click', () => {
-        const target = document.querySelector<HTMLElement>(`.chapter[data-stop="${pin.dataset.stop}"]`);
-        target?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+        // the stops live in the route, which may still be folded away
+        openStop(pin.dataset.stop || '');
       });
     });
   }
@@ -386,7 +435,7 @@ emailBtn?.addEventListener('click', () => {
 // Runs even with reduced motion (duration 0 = static ink, no animation).
 const colors: Record<string, string> = {
   underline: ACCENT,
-  highlight: MARKER,
+  highlight: HIGHLIGHT,
 };
 
 // assigned by the lazy import below, before anything is ever observed

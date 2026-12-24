@@ -41,6 +41,7 @@ import {
 } from 'three';
 import { loadGlobeSkin } from './texture';
 import { route, type Stop } from '../data/route';
+import { palettes, currentTheme } from './palette';
 
 export interface GlobeHandle {
   /** turn so that lon/lat faces the camera; `ms` 0 jumps */
@@ -57,10 +58,6 @@ export interface GlobeHandle {
   dispose(): void;
 }
 
-const INK = '#22302e';
-const PAPER = '#f6f5ef';
-const ACCENT = '#0f766e';
-const MARKER = '#fcc419';
 
 const d2r = MathUtils.degToRad;
 
@@ -143,7 +140,9 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
 
   // ---------- the skin ----------
   const skin = await loadGlobeSkin('/globe.svg', phone ? 1024 : 2048, phone ? 512 : 1024);
-  const texture = new CanvasTexture(skin.canvas);
+  let theme = currentTheme();
+  const ink = palettes[theme];
+  const texture = new CanvasTexture(await skin.paint(theme));
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   texture.minFilter = LinearFilter;
@@ -159,7 +158,8 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
   const sphere = new Mesh(geometry, material);
   surface.add(sphere);
 
-  const outline = new Mesh(geometry, new MeshBasicMaterial({ color: INK, side: BackSide }));
+  const outlineInk = new MeshBasicMaterial({ color: ink.ink, side: BackSide });
+  const outline = new Mesh(geometry, outlineInk);
   outline.scale.setScalar(1.009);
   surface.add(outline);
 
@@ -179,19 +179,21 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
   }, 60000);
 
   // ---------- pins on the surface ----------
-  const pinMeshes: { stop: Stop; mesh: Mesh }[] = [];
+  const pinMeshes: { stop: Stop; mesh: Mesh; dot: MeshBasicMaterial; rim: MeshBasicMaterial }[] = [];
   const pinGeo = new SphereGeometry(5.5, 16, 12);
   const pinOut = new SphereGeometry(5.5, 16, 12);
   for (const stop of route) {
     const p = toPoint(stop.lon, stop.lat, radius * 1.005);
-    const mesh = new Mesh(pinGeo, new MeshBasicMaterial({ color: stop.home ? MARKER : ACCENT }));
+    const dot = new MeshBasicMaterial({ color: stop.home ? ink.marker : ink.accent });
+    const rim = new MeshBasicMaterial({ color: stop.home ? ink.ink : ink.paper, side: BackSide });
+    const mesh = new Mesh(pinGeo, dot);
     mesh.position.copy(p);
     if (stop.home) mesh.scale.setScalar(1.25);
-    const ring = new Mesh(pinOut, new MeshBasicMaterial({ color: stop.home ? INK : PAPER, side: BackSide }));
+    const ring = new Mesh(pinOut, rim);
     ring.scale.setScalar(1.35);
     mesh.add(ring);
     surface.add(mesh);
-    pinMeshes.push({ stop, mesh });
+    pinMeshes.push({ stop, mesh, dot, rim });
   }
 
   // ---------- orientation ----------
@@ -502,6 +504,28 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
   };
   document.addEventListener('visibilitychange', onVisibility);
 
+  // ---------- theme: the same globe in the other ink ----------
+  const onTheme = async () => {
+    const next = currentTheme();
+    if (next === theme) return;
+    theme = next;
+    const p = palettes[next];
+    const canvas2d = await skin.paint(next);
+    // pressed twice while painting: the later press wins
+    if (theme !== next) return;
+    texture.image = canvas2d;
+    texture.needsUpdate = true;
+    outlineInk.color.set(p.ink);
+    for (const { stop, dot, rim } of pinMeshes) {
+      dot.color.set(stop.home ? p.marker : p.accent);
+      rim.color.set(stop.home ? p.ink : p.paper);
+    }
+    invalidate();
+  };
+  addEventListener('theme:change', onTheme);
+  // the theme may have changed while the skin was loading
+  void onTheme();
+
   // ---------- first frame: fade in over the drawing ----------
   renderer.render(scene, camera);
   placePins();
@@ -519,6 +543,7 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
     point: (lon, lat, lift = 1) => toPoint(lon, lat, radius * lift),
     dispose() {
       cancelAnimationFrame(raf);
+      removeEventListener('theme:change', onTheme);
       clearInterval(sunTimer);
       clearTimeout(idleTimer);
       ro.disconnect();

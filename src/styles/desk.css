@@ -6,6 +6,15 @@
   /* where the lamp's light falls until desk.ts places it: near the lamp */
   --lx: 58rem;
   --ly: 7rem;
+  /* how strong the light is: a sheen by day, the only light in the room by night */
+  --lamp-near: 0.4;
+  --lamp-far: 0.16;
+  --lamp-on-paper: 0;
+  --lamp-cone: 0.14;
+  --room: 0.13;
+  --note-tint: 30%;
+  --clock-bg: var(--color-ink);
+  --clock-ink: var(--color-paper);
   position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -15,10 +24,41 @@
   border: 2px solid var(--color-ink);
   border-radius: 1.5rem;
   background-color: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper));
-  /* the grain of the desk: a drawn tile */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 14 L24 10' stroke='%2322302e' stroke-opacity='.06' stroke-width='1'/%3E%3C/svg%3E");
+  /* the grain of the desk */
+  background-image: repeating-linear-gradient(-9deg, color-mix(in srgb, var(--color-ink) 5%, transparent) 0 1px, transparent 1px 13px);
   overflow: hidden;
   isolation: isolate;
+}
+:root[data-theme='dark'] .desk {
+  --lamp-near: 0.3;
+  --lamp-far: 0.12;
+  --lamp-on-paper: 0.1;
+  --lamp-cone: 0.2;
+  --room: 0.55;
+  --note-tint: 12%;
+  --clock-bg: #070b0f;
+  --clock-ink: var(--color-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .desk {
+    --lamp-near: 0.3;
+    --lamp-far: 0.12;
+    --lamp-on-paper: 0.1;
+    --lamp-cone: 0.2;
+    --room: 0.55;
+    --note-tint: 12%;
+    --clock-bg: #070b0f;
+    --clock-ink: var(--color-ink);
+  }
+}
+/* at night the light also falls on the papers themselves */
+.desk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: radial-gradient(circle at var(--lx) var(--ly), rgb(var(--lamplight) / var(--lamp-on-paper)) 0, transparent 34rem); /* taste-skill-ignore: lamplight */
 }
 /* the lamp's light on the desk: a pool where it falls, a soft shade beyond;
    one overlay under the papers, re-centred by desk.ts as the pointer moves */
@@ -28,8 +68,8 @@
   z-index: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(circle at var(--lx) var(--ly), rgb(255 255 255 / 0.4) 0, rgb(255 255 255 / 0.16) 11rem, transparent 24rem), /* taste-skill-ignore: the lamp's pool of light */
-    radial-gradient(circle at var(--lx) var(--ly), transparent 18rem, rgb(var(--shade) / 0.04) 30rem, rgb(var(--shade) / 0.1) 46rem, rgb(var(--shade) / 0.13) 64rem); /* taste-skill-ignore: the room beyond the lamp */
+    radial-gradient(circle at var(--lx) var(--ly), rgb(var(--lamplight) / var(--lamp-near)) 0, rgb(var(--lamplight) / var(--lamp-far)) 11rem, transparent 24rem), /* taste-skill-ignore: the lamp's pool of light */
+    radial-gradient(circle at var(--lx) var(--ly), transparent 18rem, rgb(var(--shade) / calc(var(--room) * 0.3)) 30rem, rgb(var(--shade) / calc(var(--room) * 0.75)) 46rem, rgb(var(--shade) / var(--room)) 64rem); /* taste-skill-ignore: the room beyond the lamp */
 }
 .desk > [data-cast] {
   position: relative;
@@ -75,7 +115,7 @@
 }
 .lamp-cone {
   fill: var(--color-marker);
-  opacity: 0.14;
+  opacity: var(--lamp-cone);
 }
 .lamp-head {
   transform-box: view-box;
@@ -86,10 +126,10 @@
 
 /* the notebook: two pages, a spiral, a pen */
 .desk-notebook {
-  grid-column: 1 / 8;
+  grid-column: 1 / 9;
   grid-row: 1 / 3;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 2fr;
   background: var(--color-card);
   border: 2px solid var(--color-ink);
   border-radius: 0.6rem;
@@ -97,7 +137,7 @@
 .nb-page {
   padding: 1.5rem 1.5rem 1.6rem;
   /* ruled paper: one drawn rule per line */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Crect y='9.5' width='10' height='.5' fill='%230f766e' fill-opacity='.18'/%3E%3C/svg%3E");
+  background-image: linear-gradient(to top, color-mix(in srgb, var(--color-accent) 18%, transparent) 1px, transparent 1px);
   background-size: 100% 1.55rem;
   background-position: 0 0.9rem;
 }
@@ -108,21 +148,25 @@
   font-size: 1.35rem;
   color: var(--color-accent);
 }
-.nb-route {
-  margin: 0.8rem 0 0;
-  padding-left: 1.4rem;
-  font-size: 1.05rem;
-  line-height: 1.55rem;
+.nb-left {
+  background-image: none;
 }
-.nb-plane {
-  width: 4rem;
-  margin: 1rem 0 0 0.5rem;
+.nb-label {
+  font-weight: 700;
   color: var(--color-ink-soft);
 }
-.nb-foot {
-  margin-top: 0.75rem;
-  font-size: 1.05rem;
-  color: var(--color-ink-soft);
+.nb-label:not(:first-child) {
+  margin-top: 1rem;
+}
+.nb-fact,
+.nb-list {
+  margin-top: 0.15rem;
+  line-height: 1.4;
+}
+.nb-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
 }
 .nb-text {
   margin-top: 0.75rem;
@@ -131,7 +175,7 @@
 }
 .nb-spiral {
   position: absolute;
-  left: 50%;
+  left: 33.333%;
   top: 0.6rem;
   bottom: 0.6rem;
   width: 1.5rem;
@@ -170,18 +214,19 @@
 
 /* the clock: a dark body, cream flaps */
 .desk-clock {
-  --flap: 2.3rem;
-  grid-column: 8 / 13;
+  --flap: 2rem;
+  grid-column: 9 / 13;
   grid-row: 1;
   display: none;
   justify-self: start;
   width: max-content;
   max-width: 100%;
-  margin-top: 4.5rem;
+  /* stands under the lamp, clear of its arm */
+  margin-top: 13rem;
   padding: 1rem 1.1rem 0.9rem;
   border-radius: 0.9rem;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--clock-bg);
+  color: var(--clock-ink);
 }
 .js .desk-clock {
   display: block;
@@ -197,7 +242,7 @@
 }
 .desk-clock .flap {
   margin-right: 0;
-  font-size: 2.05rem;
+  font-size: 1.8rem;
 }
 .desk-clock .flap-top,
 .desk-clock .flap-bottom,
@@ -223,7 +268,7 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+  color: color-mix(in srgb, var(--clock-ink) 78%, transparent);
 }
 .clock-vs {
   font-size: 1.0625rem;
@@ -235,11 +280,11 @@
 
 /* a mug, a plant, a clip and a coffee ring */
 .desk-props {
-  grid-column: 8 / 13;
+  grid-column: 9 / 13;
   grid-row: 2;
   position: relative;
   z-index: 1;
-  min-height: 9rem;
+  min-height: 7rem;
   pointer-events: none;
 }
 .desk-props svg {
@@ -307,8 +352,8 @@
 }
 .prop-plant {
   right: 1rem;
-  top: -1.5rem;
-  width: 7rem;
+  top: -1.25rem;
+  width: 6.5rem;
 }
 .prop-plant .leaf {
   fill: var(--surface-accent);
@@ -324,6 +369,9 @@
 }
 
 /* the six papers */
+.desk-swipe {
+  display: none;
+}
 .desk-items {
   grid-column: 1 / 13;
   grid-row: 3;
@@ -348,12 +396,11 @@
   rotate: 0deg;
 }
 .desk-item-note {
-  background: color-mix(in srgb, var(--color-marker) 30%, var(--color-card));
+  background: color-mix(in srgb, var(--color-marker) var(--note-tint), var(--color-card));
 }
 .desk-item-postcard {
   /* the postcard's two halves */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 1' preserveAspectRatio='none'%3E%3Crect x='1' width='1' height='1' fill='%230f766e' fill-opacity='.05'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
+  background-image: linear-gradient(to right, transparent 50%, color-mix(in srgb, var(--color-accent) 5%, transparent) 50%);
 }
 .item-art svg {
   display: block;
@@ -381,8 +428,10 @@
   color: var(--color-accent);
 }
 .item-gate {
-  display: inline-block;
-  margin-top: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
   font-size: 0.9375rem;
 }
 
@@ -463,7 +512,7 @@
   stroke-linejoin: round;
 }
 .item-art .lens {
-  fill: rgb(255 255 255 / 0.6);
+  fill: color-mix(in srgb, var(--color-card) 60%, transparent);
   stroke: var(--color-ink);
   stroke-width: 2.4;
 }
@@ -622,9 +671,42 @@
   .desk-props {
     display: none;
   }
+  .nb-page {
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+  .desk-swipe {
+    display: block;
+    grid-column: 1 / 13;
+    margin-bottom: -0.75rem;
+    font-size: 1.1rem;
+    color: var(--color-ink-soft);
+  }
+  /* a row to swipe: the next paper always shows its edge */
   .desk-items {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+    position: relative;
+    z-index: 1;
+    grid-row: auto;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    gap: 1rem;
+    margin-inline: -1.25rem;
+    padding: 0.5rem 1.25rem 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-soft) transparent;
+  }
+  .desk-items:focus-visible {
+    outline-offset: -4px;
+  }
+  .desk-item {
+    scroll-snap-align: start;
+  }
+  .item-art svg {
+    max-height: 5rem;
   }
   .desk-item {
     rotate: 0deg;

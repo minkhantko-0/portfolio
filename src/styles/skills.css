@@ -1,104 +1,41 @@
-/* ---------- Skills: the toolbox ---------- */
-.toolbox {
-  position: relative;
-  margin-top: 2.75rem;
-  padding: 2rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 1.25rem;
-  background-color: color-mix(in srgb, var(--color-ink) 9%, var(--color-paper));
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 14 L24 10' stroke='%2322302e' stroke-opacity='.06' stroke-width='1'/%3E%3C/svg%3E");
-}
-.toolbox-handle {
-  position: absolute;
-  left: 50%;
-  top: -2.3rem;
-  width: 9rem;
-  height: 2.3rem;
-  translate: -50%;
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-.toolbox-latch {
-  position: absolute;
-  top: -0.35rem;
-  width: 2.2rem;
-  height: 0.9rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 0.2rem;
-  background: var(--color-marker);
-}
-.toolbox-latch-l {
-  left: 2.5rem;
-}
-.toolbox-latch-r {
-  right: 2.5rem;
-}
-.toolbox-trays {
+/* ---------- Skills: a plain list, each beside its proof ---------- */
+.skills {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.25rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  gap: 2.5rem 3rem;
 }
-.tray {
-  padding: 1rem 1.1rem 1.15rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 0.6rem;
-  background: var(--color-card);
+.skills-group {
+  font-size: 1.125rem;
+  font-weight: 700;
 }
-.tray-head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+.skills-list {
+  display: grid;
+  margin-top: 0.75rem;
 }
-.tray-icon {
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--color-accent);
-  transition: transform 320ms var(--ease-out);
+.skills-list > li {
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--color-line);
 }
-.tray.is-hover .tray-icon {
-  transform: rotate(-12deg) scale(1.15);
-}
-.tray-title {
-  font-size: 1.2rem;
+.skill-name {
   font-weight: 600;
 }
-.tray-note {
-  margin-top: 0.2rem;
-  font-size: 1rem;
-  color: var(--color-accent);
-}
-.tray-chips {
+.skill-proof {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.8rem 0 0;
-  padding: 0;
-  list-style: none;
+  column-gap: 1rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-soft);
 }
-@media (max-width: 1023.98px) {
-  .toolbox-trays {
+.skill-proof a {
+  padding-block: 0.3rem;
+}
+@media (min-width: 768px) {
+  .skills {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767.98px) {
+  .skills-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
   }
 }
-@media (max-width: 639.98px) {
-  .toolbox {
-    padding: 1.25rem;
-  }
-  .toolbox-trays {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-  .toolbox-latch-l {
-    left: 1.25rem;
-  }
-  .toolbox-latch-r {
-    right: 1.25rem;
-  }
-}
-

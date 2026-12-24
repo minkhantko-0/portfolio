@@ -1,0 +1,39 @@
+---
+/** Selected work: three case studies, straight after the hero. The first is the wide one. */
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import SectionHeading from './SectionHeading.astro';
+import AppScreen from './AppScreen.astro';
+
+const entries = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="mx-auto max-w-6xl px-6 pt-20 lg:pt-24" aria-labelledby="work" data-section="work">
+  <SectionHeading id="work" label="Selected work" aside="three I can show you around" />
+
+  <ul class="work-cards">
+    {
+      entries.map(({ id, data }) => (
+        <li class="work-card">
+          <div class="work-cover" style={`view-transition-name: work-${id}`}>
+            {data.cover ? (
+              <Image src={data.cover.src} alt={data.cover.alt} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 640px, 100vw" loading="lazy" />
+            ) : (
+              data.drawing && <div class="work-drawn"><AppScreen app={data.drawing.app} /></div>
+            )}
+          </div>
+          <div class="work-words">
+            <h3 class="display work-title">{data.title}</h3>
+            <p class="work-fact">{data.fact}</p>
+            <p class="work-role">{data.role} · {data.client}</p>
+            <p class="work-summary">{data.summary}</p>
+            {data.drawing && <p class="work-note">The screen shown is a drawing. The real one is behind a staff login.</p>}
+            <a class="work-link" href={`/work/${id}`}>
+              Read the case study<span class="sr-only">: {data.title}</span> <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>

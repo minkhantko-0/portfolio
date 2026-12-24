@@ -26,6 +26,9 @@ const entries = buildings.map((b) => {
   return { b, p };
 });
 
+const kindOf = (b: (typeof buildings)[number], p: (typeof projects)[number]) =>
+  b.key === 'kbz' ? 'AI product, behind a staff login' : b.app ? 'Mobile app' : p.link ? 'Website' : 'Product · no public site available now';
+
 /** trees, as (x, y, r) on the ground */
 const trees = [
   [150, 60, 9], [300, 50, 7], [470, 40, 10], [730, 70, 8], [790, 110, 7],
@@ -37,12 +40,20 @@ const trees = [
 <section class="mx-auto max-w-6xl px-6 pt-20 lg:pt-28" aria-labelledby="projects">
   <SectionHeading id="projects" label="Projects" aside="a small town of them" />
 
+  <!-- needs JS; without it every card below is simply listed -->
+  <div class="town-bar">
+    <p class="town-hint hand">
+      <span class="town-hint-fine">press a building</span>
+      <span class="town-hint-coarse">tap a building</span>
+    </p>
+    <div class="town-views" role="group" aria-label="Show projects as">
+      <button type="button" data-town-view="town" aria-pressed="true">Town</button>
+      <button type="button" data-town-view="list" aria-pressed="false">List</button>
+    </div>
+  </div>
+
   <div class="town" data-town>
     <div class="town-stage">
-      <p class="town-hint hand">
-        <span class="town-hint-fine">hover a building · press one to visit</span>
-        <span class="town-hint-coarse">pan around · tap a building to visit</span>
-      </p>
       <div class="town-scene">
         <div class="town-ground">
           <svg class="town-map" viewBox={`0 0 ${ground.w} ${ground.d}`} aria-hidden="true">
@@ -90,7 +101,7 @@ const trees = [
     <div class="town-panel">
       <div class="town-nav">
         <button type="button" class="town-arrow" data-town-prev aria-label="Previous project">←</button>
-        <p class="town-count hand"><span data-town-index>1</span> of {entries.length}</p>
+        <p class="town-count"><span data-town-index>1</span> of {entries.length}</p>
         <button type="button" class="town-arrow" data-town-next aria-label="Next project">→</button>
       </div>
       <div class="town-card-frame" data-card-frame>
@@ -115,16 +126,21 @@ const trees = [
                     )}
                   </h3>
                   <p class="town-meta">
-                    {b.app ? 'Mobile app' : p.link ? 'Website' : 'Product'}
+                    {kindOf(b, p)}
                     {p.stores && ' · on both stores'}
                     {p.note && <span class="hand text-accent"> · {p.note}</span>}
                   </p>
+                  {b.study && (
+                    <a href={b.study} class="town-study text-link">
+                      Read the case study <span class="arrow">→</span>
+                    </a>
+                  )}
                   {p.about && <p class="town-about">{p.about}</p>}
                   <p class="town-desc">{p.description}</p>
                   <ul class="chips town-chips">
                     {p.tech.map((t, i) => (
                       <li style={`--i:${i}`}>
-                        <span class="chip inline-block rounded-full px-2.5 py-0.5 text-sm font-medium text-ink">{t}</span>
+                        <span class="chip inline-block rounded-full px-2.5 py-0.5 text-sm text-ink">{t}</span>
                       </li>
                     ))}
                   </ul>
@@ -133,7 +149,6 @@ const trees = [
                       <StoreLinks name={p.name} stores={p.stores} />
                     </div>
                   )}
-                  <p class="town-life hand">→ {b.life} when you hover its building</p>
                 </div>
               </li>
             ))
@@ -148,4 +163,24 @@ const trees = [
       </div>
     </div>
   </div>
+
+  <!-- the same eleven, all at once -->
+  <ul class="town-list" data-town-list hidden>
+    {
+      entries.map(({ b, p }) => (
+        <li>
+          <h3 class="town-title">{p.name}</h3>
+          <p class="town-list-line">{p.about ?? p.description}</p>
+          <p class="town-list-stack">{p.tech.join(' · ')}</p>
+          <p class="town-list-links">
+            {b.study && <a href={b.study} class="text-link" aria-label={`Read the ${b.label} case study`}>Case study →</a>}
+            {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer" class="text-link" aria-label={`${b.label} website`}>Website ↗</a>}
+            {p.stores?.ios && <a href={p.stores.ios} target="_blank" rel="noopener noreferrer" class="text-link" aria-label={`${b.label} on the App Store`}>App Store ↗</a>}
+            {p.stores?.android && <a href={p.stores.android} target="_blank" rel="noopener noreferrer" class="text-link" aria-label={`${b.label} on Google Play`}>Google Play ↗</a>}
+            {!p.link && <span>No public site available now</span>}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
 </section>
