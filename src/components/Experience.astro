@@ -1,0 +1,115 @@
+---
+/**
+ * Experience, newest first: one row per job, each opening to its details.
+ * Under the list, the same years as a flight: "Fly the route" unfolds the
+ * seven stops with the globe held beside them (animations.ts moves it here,
+ * globe/flight.ts flies the plane). On a phone the stops are headings that
+ * open on a tap. Without JS the route is simply there, open, with no globe.
+ */
+import { experience } from '../data/resume';
+import { route, stopCount } from '../data/route';
+import SectionHeading from './SectionHeading.astro';
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+
+<section class="mx-auto max-w-6xl px-6 pt-20 lg:pt-28" data-section="experience" aria-labelledby="experience">
+  <SectionHeading id="experience" label="Experience" aside="newest first" />
+
+  <ol class="jobs">
+    {
+      experience.map((j) => (
+        <li class="job">
+          <details>
+            <summary>
+              <span class="job-dates data">{j.period}</span>
+              <span class="job-main">
+                <span class="job-title"><span class="job-role">{j.role}</span>, {j.company}</span>
+                <span class="job-line">{j.line}</span>
+              </span>
+              <span class="job-mark" aria-hidden="true" />
+            </summary>
+            <div class="job-body">
+              <p class="text-base text-ink-soft">{j.location}</p>
+              <ul class="mt-3 list-disc space-y-2 pl-5 marker:text-accent">
+                {j.bullets.map((b) => <li>{b}</li>)}
+              </ul>
+              {j.url && (
+                <p class="mt-2">
+                  <a href={j.url} target="_blank" rel="noopener noreferrer" class="text-link inline-flex min-h-11 items-center">
+                    {j.company}&nbsp;<span class="arrow">↗</span>
+                  </a>
+                </p>
+              )}
+            </div>
+          </details>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="route" data-route>
+    <div class="route-head">
+      <div>
+        <h3 class="display text-2xl font-bold">Seven countries, one route</h3>
+        <p class="mt-1 text-ink-soft">The same years by place, from Yangon around the world to Bangkok.</p>
+      </div>
+      <button type="button" class="button-secondary route-toggle" data-route-toggle aria-expanded="false" aria-controls="journey">
+        <span class="when-closed"><span class="on-wide">Fly the route</span><span class="on-narrow">See the {stopCount} stops</span></span>
+        <span class="when-open">Close the route</span>
+      </button>
+    </div>
+
+    <div class="journey" id="journey">
+      <ol class="chapters">
+        {
+          route.map((s, i) => (
+            <li class="chapter" id={`stop-${slug(s.country)}`} data-stop={s.id} data-index={i}>
+              <details open>
+                <summary>
+                  <span class="chapter-place hand">
+                    {s.city}{s.city !== s.country ? `, ${s.country}` : ''}
+                  </span>
+                  <h4 class="chapter-role">{s.role}</h4>
+                  <span class="job-mark" aria-hidden="true" />
+                </summary>
+                <p class="mt-1 text-base text-ink-soft">
+                  {s.home ? null : <>{s.client} · </>}<span class="data">{s.period}</span>
+                </p>
+                <ul class="mt-4 list-disc space-y-2 pl-5 marker:text-accent">
+                  {s.bullets.map((b) => <li>{b}</li>)}
+                </ul>
+                {s.links && (
+                  <p class="mt-2 flex flex-wrap gap-x-4">
+                    {s.links.map((l) => (
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" class="text-link inline-flex min-h-11 items-center">
+                        {l.label}&nbsp;<span class="arrow">↗</span>
+                      </a>
+                    ))}
+                  </p>
+                )}
+                {s.home && (
+                  <p class="hand mt-3 text-lg text-accent" data-clock data-clock-tail="">
+                    I’m on Thailand time (UTC+7).
+                  </p>
+                )}
+                <p class="chapter-count mt-3 text-ink-soft">
+                  <span class="data">{i + 1} of {stopCount}</span>
+                  {s.note ? <span class="hand ml-2 text-lg text-accent">{s.note}</span> : null}
+                </p>
+              </details>
+            </li>
+          ))
+        }
+      </ol>
+      <!-- the globe moves in here while the route is open on a wide screen -->
+      <div class="journey-globe">
+        <div class="journey-stage">
+          <div data-globe-slot></div>
+          <p class="data mt-3 text-center text-ink-soft"><span data-count-current>home</span></p>
+        </div>
+      </div>
+      <button type="button" class="button-secondary route-close" data-route-close>Close the route</button>
+    </div>
+  </div>
+</section>

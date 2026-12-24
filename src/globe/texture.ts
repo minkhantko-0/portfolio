@@ -9,9 +9,11 @@
  * unique colour, read back by pixel so a pointer over the sphere can be
  * turned into a country without any geometry on the GPU side.
  */
+import { palettes, type GlobePalette, type ThemeName } from './palette';
+
 export interface GlobeSkin {
-  /** the drawn world, ready for a CanvasTexture */
-  canvas: HTMLCanvasElement;
+  /** the drawn world in a theme's ink, ready for a CanvasTexture */
+  paint(theme: ThemeName): Promise<HTMLCanvasElement>;
   /** country id at a texture coordinate (u 0..1 west→east, v 0..1 south→north), or null */
   idAt(u: number, v: number): string | null;
 }
@@ -76,6 +78,12 @@ export async function loadGlobeSkin(url = '/globe.svg', width = 2048, height = 1
   const view = /viewBox="0 0 (\d+) (\d+)"/.exec(svgText);
   const viewW = view ? +view[1] : width;
   const viewH = view ? +view[2] : height;
-  const [canvas, idAt] = await Promise.all([rasterise(svgText, width, height), Promise.resolve(idMap(svgText, viewW, viewH))]);
-  return { canvas, idAt };
+  const paint = (theme: ThemeName) => {
+    let text = svgText;
+    if (theme !== 'light') {
+      for (const key of Object.keys(palettes.light) as (keyof GlobePalette)[]) text = text.replaceAll(palettes.light[key], palettes[theme][key]);
+    }
+    return rasterise(text, width, height);
+  };
+  return { paint, idAt: idMap(svgText, viewW, viewH) };
 }

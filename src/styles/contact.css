@@ -1,0 +1,99 @@
+/* ---------- Contact: a letter ---------- */
+.contact-card {
+  padding: 2.5rem 2rem 2.25rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 1.25rem;
+  background: var(--color-card);
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .contact-card {
+    padding: 3.5rem 3rem 3rem 13.5rem;
+  }
+}
+/* the airmail edge */
+.contact-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0.9rem;
+  background-image: repeating-linear-gradient(
+    -53deg,
+    var(--color-accent) 0 0.6rem,
+    transparent 0.6rem 1.2rem,
+    var(--color-marker) 1.2rem 1.8rem,
+    transparent 1.8rem 2.4rem
+  );
+  border-bottom: 2px solid var(--color-ink);
+}
+.postmark {
+  position: absolute;
+  left: 2rem;
+  top: 2.5rem;
+  display: none;
+  width: 10rem;
+  color: var(--color-ink-soft);
+  rotate: -8deg;
+}
+@media (min-width: 640px) {
+  .postmark {
+    display: block;
+  }
+}
+.postmark-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+.postmark-ring.thin {
+  stroke-width: 1.2;
+}
+.postmark-text {
+  fill: currentColor;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.postmark-wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.contact-pill svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the page's chip tone is made for paper; on the card it needs its own step */
+.contact-card :is(.chip, .button-secondary):not(:hover) {
+  background: color-mix(in srgb, var(--color-ink) 11%, var(--color-card));
+}
+.contact-copy {
+  cursor: pointer;
+}
+.contact-address {
+  overflow-wrap: anywhere;
+}
+/* keeps its line, so the message does not push the links down */
+.contact-status {
+  min-height: 1.5rem;
+  color: var(--color-ink-soft);
+}

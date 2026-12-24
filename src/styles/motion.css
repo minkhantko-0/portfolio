@@ -1,0 +1,150 @@
+/* ---------- chips cascade and arrows nudge while a card is hovered ---------- */
+.chips > li {
+  transition: transform var(--t-ui) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 28ms);
+}
+[data-tilt].is-hover .chips > li {
+  transform: translateY(-3px);
+}
+.arrow {
+  display: inline-block;
+  transition: transform var(--t-ui) var(--ease-out);
+}
+[data-tilt].is-hover .arrow,
+.text-link:hover .arrow {
+  transform: translate(3px, -3px);
+}
+
+/* ---------- a chat that types itself ---------- */
+.ui-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.ui-typing {
+  display: none;
+  gap: 0.25rem;
+  align-items: center;
+  width: max-content;
+  padding: 0.5rem 0.65rem;
+}
+.ui-typing span {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-ink-soft);
+  animation: ui-typing 900ms ease-in-out infinite;
+}
+.ui-typing span:nth-child(2) {
+  animation-delay: 150ms;
+}
+.ui-typing span:nth-child(3) {
+  animation-delay: 300ms;
+}
+@keyframes ui-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* ---------- entrances: the parts of a block arrive in reading order ----------
+   CSS moves them; animations.ts sets --i on the children and adds .is-in once.
+   Only when JS runs and motion is allowed, so no-JS and reduced-motion visitors
+   always see the finished page. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-enter] > * {
+    transition:
+      opacity 700ms var(--ease-expo),
+      transform 900ms var(--ease-expo);
+    transition-delay: calc(var(--i, 0) * var(--stagger-item));
+  }
+  .js [data-enter]:not(.is-in) > * {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ---------- hero entrance: CSS-driven, so it never waits on JS or webfonts ----------
+   The name paints immediately at full opacity; only the glyphs move, so it is
+   a valid LCP candidate from the very first frame. The words under it do not
+   animate at all. Characters are split only
+   because the name is three words. Reduced motion skips it entirely. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-word {
+    display: inline-block;
+  }
+  .hero-char {
+    display: inline-block;
+    animation: hero-char 0.9s var(--ease-expo) both;
+    animation-delay: calc(0.15s + var(--i) * 0.035s);
+  }
+}
+
+@keyframes hero-char {
+  from {
+    transform: translateY(115%) rotate(var(--tilt));
+  }
+  to {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+/* ---------- the pin tooltip: CSS transitions, runs for everyone ---------- */
+#map-tip {
+  transition:
+    opacity var(--t-ui) ease,
+    transform var(--t-ui) var(--ease-out),
+    visibility 0s linear var(--t-ui);
+}
+#map-tip {
+  transform: scale(0.96);
+  transform-origin: left top;
+  transition:
+    opacity var(--t-ui) ease,
+    transform var(--t-ui) var(--ease-out),
+    translate 0.18s ease-out;
+}
+/* the ID beats Tailwind's `invisible` / `opacity-0` on the same element */
+#map-tip.is-on {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity var(--t-ui) ease,
+    transform var(--t-ui) var(--ease-out),
+    visibility 0s;
+}
+#map-tip.is-on {
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  #map-tip {
+    transition: none;
+  }
+}
+
+/* hand-drawn SVG strokes get "drawn" by GSAP; visible without JS */
+.draw-path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* rough-notation sizes its overlay SVG to a 100px square at the containing
+   block's corner and draws past it (overflow visible). The square itself has
+   no job and lands on top of whatever heading sits in that corner; shrink it
+   so the ink is the only thing the overlay occupies. */
+.rough-annotation {
+  width: 1px !important;
+  height: 1px !important; /* taste-skill-ignore: an overlay box, not a rule */
+}
+
+::selection {
+  background: var(--color-highlight);
+  color: var(--color-ink);
+}
+

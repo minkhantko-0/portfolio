@@ -1,0 +1,110 @@
+/* ---------- the header: a sticky strip of links ---------- */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-line);
+}
+.site-nav-in {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--nav-h);
+}
+.site-nav a,
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 0.5rem;
+  padding-inline: 0.7rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  transition: color var(--t-hover) ease;
+}
+.site-nav .nav-home {
+  margin-right: auto;
+  margin-left: -0.7rem;
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+.site-nav a[aria-current] {
+  color: var(--color-action);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+.theme-toggle {
+  min-width: 44px;
+  cursor: pointer;
+  margin-right: -0.7rem;
+}
+.theme-toggle svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+/* one button, and it needs JS; the icon shows where a press takes you */
+html:not(.js) .theme-toggle,
+.theme-toggle .sun,
+[data-theme='dark'] .theme-toggle .moon {
+  display: none;
+}
+[data-theme='dark'] .theme-toggle .sun {
+  display: block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a:hover,
+  .theme-toggle:hover {
+    color: var(--color-action);
+  }
+}
+@media (max-width: 479.98px) {
+  .site-nav-in {
+    gap: 0;
+    padding-inline: 1rem;
+  }
+  .site-nav a,
+  .theme-toggle {
+    padding-inline: 0.42rem;
+    font-size: 0.9rem;
+  }
+  .site-nav .nav-home {
+    margin-left: -0.42rem;
+    font-size: 1.05rem;
+  }
+  .theme-toggle {
+    min-width: 40px;
+    margin-right: -0.6rem;
+  }
+  .nav-home .rest {
+    display: none;
+  }
+}
+
+@media (max-width: 359.98px) {
+  .site-nav a,
+  .site-nav .theme-toggle {
+    padding-inline: 0.2rem;
+  }
+}
+
+/* ---------- the footer ---------- */
+.site-foot {
+  margin-top: 4rem;
+  border-top: 1px solid var(--color-line);
+}
+.site-foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+}
+.site-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.6rem;
+}

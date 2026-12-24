@@ -1,0 +1,164 @@
+/* ---------- the first screen: name, hero copy, globe ---------- */
+.hero-name {
+  font-size: clamp(2.6rem, 7.8vw, 7.5rem);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.spread {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding-block: 2.5rem 1rem;
+}
+.globe {
+  width: min(100%, 68vw, 22rem);
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .spread {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 2.5rem;
+    min-height: min(calc(100svh - var(--nav-h)), 42rem);
+    padding-block: 2rem;
+  }
+  .hero-name {
+    font-size: min(7.4vw, 6.5rem);
+  }
+  .globe {
+    width: min(100%, 24rem);
+  }
+}
+
+/* the drawn globe's paper; the 3D one repeats these in globe/palette.ts */
+.globe {
+  --globe-sea: #fbf9f2;
+  --globe-land: #ffffff;
+}
+[data-theme='dark'] .globe {
+  --globe-sea: #16232d;
+  --globe-land: #263844;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .globe {
+    --globe-sea: #16232d;
+    --globe-land: #263844;
+  }
+}
+
+/* the globe answers the hand once the 3D scene is live; until then it is a drawing */
+.globe {
+  border-radius: 50%;
+}
+/* the scratchy-ink filter is a real paint cost on a slow phone; the rendered
+   globe keeps it (it is baked into the skin), the drawn one goes without */
+@media (max-width: 767px) {
+  #globe-svg [filter] {
+    filter: none;
+  }
+}
+.globe.is-live {
+  cursor: grab;
+}
+.globe.is-live.is-dragging {
+  cursor: grabbing;
+}
+.globe.is-live #globe-svg {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.globe.is-live .pin-dot {
+  opacity: 0;
+}
+.globe:focus-visible {
+  outline-offset: 8px;
+}
+
+/* ---------- pins over the globe: real buttons, 44px targets ----------
+   the list covers the globe box but only the buttons may take the pointer */
+.globe-pins {
+  pointer-events: none;
+}
+.globe-pins li {
+  width: 0;
+  height: 0;
+}
+.pin {
+  pointer-events: auto;
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--color-ink-soft);
+}
+.pin:focus-visible {
+  outline-offset: -6px;
+}
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid var(--color-paper);
+  transition: transform var(--t-ui) var(--ease-out);
+}
+.pin[data-home] .pin-dot {
+  width: 17px;
+  height: 17px;
+  background: var(--color-marker);
+  border-color: var(--color-ink);
+}
+.pin[data-home] {
+  color: var(--color-ink);
+}
+.pin-label {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 1.1rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.pin[data-home] .pin-label {
+  font-weight: 600;
+}
+.pin[data-side='right'] .pin-label {
+  left: 100%;
+  top: 50%;
+  translate: -6px -50%;
+}
+.pin[data-side='left'] .pin-label {
+  right: 100%;
+  top: 50%;
+  translate: 6px -50%;
+}
+.pin[data-side='below'] .pin-label {
+  top: 100%;
+  left: 50%;
+  translate: -50% -8px;
+}
+.pin[data-side='above'] .pin-label {
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 8px;
+}
+/* no room for the aside on a small globe */
+@media (max-width: 1023.98px) {
+  .pin-aside {
+    display: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pin:hover .pin-dot {
+    transform: scale(1.4);
+  }
+}
+.pin:focus-visible .pin-dot {
+  transform: scale(1.4);
+}
+

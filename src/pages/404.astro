@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found: Min Khant Ko" description="This page does not exist." noindex>
+  <main id="content" tabindex="-1" class="mx-auto max-w-3xl px-6 py-16 text-center lg:py-24">
+    <!-- a suitcase going round the belt with nobody to claim it -->
+    <svg viewBox="0 0 320 200" class="mx-auto w-full max-w-sm" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 160 C90 152, 230 152, 300 160 C308 172, 300 184, 288 186 C210 192, 110 192, 32 186 C20 184, 12 172, 20 160 Z" fill="var(--surface)" stroke="var(--color-ink)" stroke-width="3" />
+      <path d="M70 162 l-10 22 M120 158 l-6 28 M170 157 l0 30 M220 158 l6 28 M268 161 l10 22" stroke="var(--color-ink-soft)" stroke-width="2" />
+      <path d="M134 58 V44 C134 34, 140 30, 150 30 H176 C186 30, 192 34, 192 44 V58" stroke="var(--color-ink)" stroke-width="4" />
+      <path d="M92 60 C130 56, 200 56, 236 60 C243 61, 246 65, 246 72 L245 144 C245 152, 241 156, 234 156 C190 159, 130 159, 94 156 C87 156, 83 152, 83 144 L82 72 C82 65, 85 61, 92 60 Z" fill="var(--color-card)" stroke="var(--color-ink)" stroke-width="3" />
+      <path d="M108 60 V156 M220 60 V156" stroke="var(--color-ink)" stroke-width="2" />
+      <g transform="rotate(9 192 60)">
+        <path d="M178 62 L178 84 L166 94 L166 130 L204 130 L204 94 L192 84 Z" fill="var(--color-marker)" stroke="var(--color-ink)" stroke-width="2.5" />
+        <text x="185" y="117" text-anchor="middle" font-family="var(--font-mono)" font-size="15" font-weight="600" fill="#18233d" stroke="none">404</text>
+      </g>
+    </svg>
+    <h1 class="display mt-8 text-4xl font-bold sm:text-5xl">This page never made the flight</h1>
+    <p class="mx-auto mt-4 max-w-md text-lg text-ink-soft">
+      There is nothing at this address. It may have moved, or the link may have a typo.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-4">
+      <a href="/" class="button-primary">Go to the home page</a>
+      <a href="/#work" class="button-secondary">See the work</a>
+    </div>
+  </main>
+</Base>

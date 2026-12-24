@@ -1,0 +1,120 @@
+/* ---------- things that lean toward the hand ([data-tilt], tilt.ts) ---------- */
+[data-tilt] {
+  --rx: 0deg;
+  --ry: 0deg;
+  --ty: 0px;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty));
+  transform-style: preserve-3d;
+  transition: transform 320ms var(--ease-out);
+}
+[data-tilt].is-hover {
+  --ty: calc(var(--lift, 6px) * -1);
+  transition-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tilt] {
+    transform: none !important;
+    transition: none;
+  }
+}
+
+/* ---------- a hand-drawn surface: an outline stretched behind the content ---------- */
+.drawn {
+  position: relative;
+}
+.drawn-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-card);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: stroke var(--t-hover) ease;
+}
+[data-tilt].is-hover > .drawn-outline {
+  stroke: var(--color-accent);
+}
+
+/* ---------- a split flap (scripts/flap.ts): two static halves and a flipper ----------
+   --flap is the cell width; letters sit on a line box the height of the whole
+   cell, so each half shows its half. */
+.flap {
+  --flap-bg: var(--color-card);
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: var(--flap, 1rem);
+  height: calc(var(--flap, 1rem) * 1.45);
+  margin-right: 2px;
+  perspective: 260px;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: calc(var(--flap, 1rem) * 1.45);
+  text-align: center;
+  color: var(--color-ink);
+}
+.flap-top,
+.flap-bottom,
+.flap-flip-front,
+.flap-flip-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--flap-bg);
+  border: 1.5px solid var(--color-ink);
+}
+.flap-top,
+.flap-flip-front {
+  top: 0;
+  align-items: flex-start;
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-ink) 35%, transparent); /* taste-skill-ignore: the seam of a split flap */
+}
+.flap-bottom,
+.flap-flip-back {
+  bottom: 0;
+  align-items: flex-end;
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+}
+.flap-flip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 50%;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.flap-flip-front,
+.flap-flip-back {
+  top: 0;
+  bottom: auto;
+  height: 100%;
+  backface-visibility: hidden;
+}
+.flap-flip-back {
+  transform: rotateX(180deg);
+}
+.flap.is-flipping .flap-flip {
+  animation: flap-turn 150ms ease-in forwards; /* taste-skill-ignore: a flap falls, it does not ease out */
+}
+@keyframes flap-turn {
+  to {
+    transform: rotateX(-180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flap.is-flipping .flap-flip {
+    animation: none;
+  }
+}
+

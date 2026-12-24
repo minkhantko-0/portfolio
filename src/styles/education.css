@@ -1,0 +1,33 @@
+/* ---------- Education and languages ---------- */
+.edu {
+  display: grid;
+  gap: 2rem 3rem;
+}
+@media (min-width: 768px) {
+  .edu {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+.edu-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.edu-school,
+.edu-period {
+  margin-top: 0.25rem;
+  color: var(--color-ink-soft);
+}
+.edu-notes {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 60ch;
+  margin-top: 1rem;
+  padding-left: 1.15rem;
+  list-style: disc;
+}
+.edu-hello {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+  color: var(--color-accent);
+}

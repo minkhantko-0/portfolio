@@ -1,0 +1,57 @@
+/* ---------- the town card holds the town's height; a long one opens ---------- */
+.town-card-frame {
+  transition: height 480ms var(--ease-expo);
+}
+.town-card-frame.has-more {
+  padding-bottom: 5rem;
+}
+.town-more {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.7rem 1.6rem 1rem;
+  background: var(--color-card);
+  border-top: 2px solid var(--surface);
+  border-radius: 0 0 1.1rem 1.1rem;
+}
+.town-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--color-action);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-action);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease,
+    transform var(--t-press) var(--ease-out);
+}
+.town-more-btn:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .town-more-btn:hover {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+}
+.town-more-arrow {
+  display: inline-block;
+  transition: transform var(--t-ui) var(--ease-out);
+}
+.town-card-frame.is-open .town-more-arrow {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .town-card-frame,
+  .town-more-arrow {
+    transition: none;
+  }
+}

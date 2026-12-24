@@ -1,0 +1,143 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import AppScreen from '../../components/AppScreen.astro';
+import StoreLinks from '../../components/StoreLinks.astro';
+import { profile } from '../../data/resume';
+
+export const getStaticPaths = (async () => {
+  const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: all[i - 1], next: all[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, prev, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const url = new URL(`/work/${entry.id}`, Astro.site).toString();
+const image = `/og/${entry.id}.jpg`;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: `${data.title}: ${data.summary}`,
+      description: data.description,
+      image: new URL(image, Astro.site).toString(),
+      mainEntityOfPage: url,
+      author: { '@type': 'Person', name: profile.name, url: Astro.site?.toString() },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: profile.name, item: Astro.site?.toString() },
+        { '@type': 'ListItem', position: 2, name: 'Work', item: new URL('/#work', Astro.site).toString() },
+        { '@type': 'ListItem', position: 3, name: data.title, item: url },
+      ],
+    },
+  ],
+};
+
+// ---------- the sketch: stacked sheets, one per layer, the parts two to a row ----------
+// 340 units wide and drawn at about 1:1 on a phone, so 15 stays above 14px there.
+const icons = {
+  screen: 'M2 4 C10 3 20 3 28 4 V22 C20 23 10 23 2 22 Z M2 9 H28',
+  server: 'M3 3 C11 2 19 2 27 3 V12 C19 13 11 13 3 12 Z M3 15 C11 14 19 14 27 15 V24 C19 25 11 25 3 24 Z M8 8 h.1 M8 20 h.1',
+  data: 'M4 6 C4 1 26 1 26 6 V21 C26 26 4 26 4 21 Z M4 6 C4 11 26 11 26 6',
+  cloud: 'M8 22 C1 22 1 13 8 13 C8 4 20 3 22 11 C30 10 30 22 23 22 Z',
+  press: 'M3 3 C10 2 18 2 24 3 V24 C17 25 10 25 3 24 Z M8 9 H19 M8 14 H19 M8 19 H14',
+};
+let y = 6;
+const sheets = data.layers.map((layer, n) => {
+  const rows = Math.ceil(layer.parts.length / 2);
+  const h = 52 + rows * 40;
+  const top = y;
+  y += h + 14;
+  const w = n % 2 ? 2 : -2; // the edges wander a little, each its own way
+  const outline = `M10 ${top + 2} C110 ${top - w} 230 ${top + w} 330 ${top + 1} C${333 + w} ${top + h / 2} ${331 - w} ${top + h - 10} 331 ${top + h} C220 ${top + h + w} 120 ${top + h - w} 9 ${top + h - 1} C${7 - w} ${top + h / 2} ${9 + w} ${top + 12} 10 ${top + 2} Z`;
+  const parts = layer.parts.map((name, i) => ({ name, x: 24 + (i % 2) * 150, y: top + 46 + Math.floor(i / 2) * 40 }));
+  return { ...layer, top, outline, parts };
+});
+const height = y;
+---
+
+<Base title={`${data.title} case study: ${profile.name}`} description={data.description} image={image} type="article" schema={schema}>
+  <main id="content" tabindex="-1" class="case mx-auto max-w-5xl px-6 pb-8 pt-8 lg:pt-12">
+    <p><a href="/#work" class="case-back"><span aria-hidden="true">←</span> All selected work</a></p>
+
+    <header class="case-head">
+      <h1 class="display case-title">{data.title}</h1>
+      <p class="case-summary">{data.summary}</p>
+      <dl class="case-facts">
+        <div><dt>Role</dt><dd>{data.role}</dd></div>
+        <div><dt>Client</dt><dd>{data.client}</dd></div>
+        {data.period && <div><dt>Dates</dt><dd class="data">{data.period}</dd></div>}
+      </dl>
+      <div class="case-actions">
+        <a href={data.link.href} target="_blank" rel="noopener noreferrer" class="button-primary">{data.link.label} <span aria-hidden="true">↗</span></a>
+        {data.stores && <StoreLinks name={data.title} stores={data.stores} />}
+      </div>
+    </header>
+
+    <figure class="case-figure">
+      <div class="work-cover" style={`view-transition-name: work-${entry.id}`}>
+        {data.cover ? (
+          <Image src={data.cover.src} alt={data.cover.alt} widths={[640, 1000, 1600]} sizes="(min-width: 1024px) 976px, 100vw" loading="eager" />
+        ) : (
+          data.drawing && <div class="work-drawn"><AppScreen app={data.drawing.app} /></div>
+        )}
+      </div>
+      <figcaption>{data.cover?.caption ?? data.drawing?.caption}</figcaption>
+    </figure>
+
+    <div class="case-body">
+      <div class="case-prose">
+        <Content />
+        <h2>Built with</h2>
+        <ul class="case-tech">
+          {data.tech.map((t) => <li class="chip data">{t}</li>)}
+        </ul>
+      </div>
+
+      <figure class="case-sketch">
+        <svg viewBox={`0 0 340 ${height}`} role="img" aria-labelledby="sketch-title sketch-desc">
+          <title id="sketch-title">The parts of {data.title}, by layer</title>
+          <desc id="sketch-desc">{data.layers.map((l) => `${l.name}: ${l.parts.join(', ')}.`).join(' ')}</desc>
+          {sheets.map((s) => (
+            <g>
+              <path class="sheet" d={s.outline} />
+              <path class="icon" d={icons[s.icon]} transform={`translate(24 ${s.top + 11})`} />
+              <text class="layer" x="64" y={s.top + 30}>{s.name}</text>
+              {s.parts.map((p) => (
+                <g>
+                  <path class="part" d={`M${p.x} ${p.y + 1} C${p.x + 40} ${p.y - 1} ${p.x + 100} ${p.y + 1} ${p.x + 142} ${p.y} V${p.y + 31} C${p.x + 90} ${p.y + 33} ${p.x + 40} ${p.y + 30} ${p.x} ${p.y + 32} Z`} />
+                  <text class="part-name" x={p.x + 71} y={p.y + 21} text-anchor="middle">{p.name}</text>
+                </g>
+              ))}
+            </g>
+          ))}
+        </svg>
+        <figcaption>The parts, by layer.</figcaption>
+      </figure>
+    </div>
+
+    {data.extra && (
+      <figure class="case-figure">
+        <div class="work-cover">
+          <Image src={data.extra.src} alt={data.extra.alt} widths={[640, 1000, 1600]} sizes="(min-width: 1024px) 976px, 100vw" loading="lazy" />
+        </div>
+        <figcaption>{data.extra.caption}</figcaption>
+      </figure>
+    )}
+
+    <nav class="case-nav" aria-label="Case studies">
+      {prev && <a href={`/work/${prev.id}`} rel="prev"><span aria-hidden="true">←</span> {prev.data.title}</a>}
+      {next && <a href={`/work/${next.id}`} rel="next" class="case-next">{next.data.title} <span aria-hidden="true">→</span></a>}
+    </nav>
+  </main>
+</Base>

@@ -40,15 +40,68 @@ export function initTown() {
       c.classList.toggle('is-active', on);
     });
     if (index) index.textContent = String(keys.indexOf(key) + 1);
+    if (narrow.matches) centreOn(key, true);
     // the shown card has drawings that play on scroll position; let them re-measure
     dispatchEvent(new Event('town:card'));
     // on a phone the card sits under the town: bring it up after a tap
     if (bring && narrow.matches) panel.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
   };
+  // ---------- phones: the sheet is wider than the screen; hold the chosen building in the middle ----------
+  const tags = blds.map((b) => b.querySelector<HTMLElement>('.bld-tag'));
+  /** a label the screen edge would cut is not shown until it is panned into view */
+  const trimTags = () => {
+    const box = stage.getBoundingClientRect();
+    const pans = stage.scrollWidth > stage.clientWidth + 1;
+    tags.forEach((t) => {
+      if (!t) return;
+      const r = t.getBoundingClientRect();
+      t.classList.toggle('is-cut', pans && (r.left < box.left + 4 || r.right > box.right - 4));
+    });
+  };
+  function centreOn(key: string, smooth = false) {
+    const tag = tags[keys.indexOf(key)];
+    if (!tag || stage!.scrollWidth <= stage!.clientWidth + 1) return trimTags();
+    const r = tag.getBoundingClientRect();
+    const box = stage!.getBoundingClientRect();
+    stage!.scrollBy({ left: r.left + r.width / 2 - (box.left + box.width / 2), behavior: smooth && !reduced ? 'smooth' : 'instant' });
+    trimTags();
+  }
+  let trimming = 0;
+  stage.addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(trimming);
+      trimming = requestAnimationFrame(trimTags);
+    },
+    { passive: true }
+  );
+
   root.classList.add('is-ready');
   select(keys[0]);
 
-  blds.forEach((b) => b.addEventListener('click', () => select(b.dataset.bld || '', true)));
+  // ---------- press: the building under the finger, else the nearest within reach ----------
+  // The drawings are small on a phone, so a near miss counts. A direct hit
+  // always wins, so no building takes a neighbour's tap.
+  const REACH = 22;
+  const nearest = (x: number, y: number) => {
+    let best: HTMLElement | null = null;
+    let least = REACH;
+    for (const b of blds) {
+      for (const el of b.querySelectorAll<HTMLElement>('.face, .bld-tag:not(.is-cut)')) {
+        const r = el.getBoundingClientRect();
+        const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+        if (d < least) {
+          least = d;
+          best = b;
+        }
+      }
+    }
+    return best;
+  };
+  scene.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('.bld') || nearest(e.clientX, e.clientY);
+    if (b) select(b.dataset.bld || '', true);
+  });
 
   // Hover is decided from the scene, by what is under the pointer on each
   // move, with a little slack: a hovered building lifts and the sheet leans,
@@ -78,8 +131,32 @@ export function initTown() {
     scene.addEventListener('pointerleave', () => setHover(null));
   }
 
-  // the departures board can send a visitor to a building's gate
-  addEventListener('town:select', (e) => select((e as CustomEvent<string>).detail));
+  // ---------- town or list ----------
+  const list = document.querySelector<HTMLElement>('[data-town-list]');
+  const hint = document.querySelector<HTMLElement>('.town-hint');
+  const views = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-town-view]'));
+  const setView = (view: string) => {
+    if (!list) return;
+    const asList = view === 'list';
+    if (list.hidden !== asList) return;
+    list.hidden = !asList;
+    root.hidden = asList;
+    hint?.classList.toggle('is-off', asList);
+    views.forEach((v) => v.setAttribute('aria-pressed', String(v.dataset.townView === view)));
+    if (!asList) {
+      fit();
+      centreOn(active);
+    }
+    // the page's height changed under every scroll trigger below
+    dispatchEvent(new Event('town:card'));
+  };
+  views.forEach((v) => v.addEventListener('click', () => setView(v.dataset.townView || 'town')));
+
+  // a paper on the desk can send a visitor to its building; that means the town
+  addEventListener('town:select', (e) => {
+    setView('town');
+    select((e as CustomEvent<string>).detail);
+  });
 
   const step = (dir: number) => {
     const i = (keys.indexOf(active) + dir + keys.length) % keys.length;
@@ -176,10 +253,8 @@ export function initTown() {
     new IntersectionObserver(([e]) => root.classList.toggle('is-on', e.isIntersecting), { threshold: 0.05 }).observe(stage);
   }
 
-  // ---------- phones: the sheet is wider than the screen; start it centred ----------
-  const centre = () => {
-    if (stage.scrollWidth > stage.clientWidth) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
-  };
-  centre();
-  narrow.addEventListener('change', centre);
+  // ---------- keep the chosen building in view when the width or the faces' labels change ----------
+  centreOn(active);
+  document.fonts.ready.then(() => centreOn(active));
+  narrow.addEventListener('change', () => centreOn(active));
 }

@@ -1,16 +1,15 @@
 ---
 /**
- * About, as a desk seen from above. An open notebook holds the route so far
- * and the summary (which inks in as it is read); a flip clock keeps
+ * About, as a desk seen from above. An open notebook holds what he is
+ * looking for, how he works, and the summary (which inks in as it is read); a flip clock keeps
  * Bangkok's time to the second; a lamp lights the desk where the pointer is
  * (desk.ts turns its head and lays every object's shade away from it);
  * the six highlights are papers on the desk, each on its own drawing that
  * does one small thing when the paper is picked up (hover, or a tap), and
- * each with a readable sentence at rest. Everything reads without JS; the
+ * each with a readable sentence at rest (on a phone, a row to swipe). Everything reads without JS; the
  * clock hides until the script runs it.
  */
-import { profile, highlights, projects } from '../data/resume';
-import { route } from '../data/route';
+import { profile, highlights } from '../data/resume';
 import { buildings } from '../data/town';
 import SectionHeading from './SectionHeading.astro';
 
@@ -68,7 +67,7 @@ const art: Record<string, string> = {
 };
 ---
 
-<section id="content" tabindex="-1" class="relative mx-auto max-w-6xl px-6 pb-12 pt-20 lg:pb-16 lg:pt-28" aria-labelledby="about">
+<section class="relative mx-auto max-w-6xl px-6 pb-12 pt-20 lg:pb-16 lg:pt-28" aria-labelledby="about" data-section="about">
   <SectionHeading id="about" label="About" aside="from my desk" />
 
   <div class="desk" data-desk>
@@ -92,15 +91,14 @@ const art: Record<string, string> = {
     <!-- the notebook -->
     <div class="desk-notebook" data-cast data-tilt="1.5" data-lift="3">
       <div class="nb-page nb-left">
-        <p class="nb-head hand">the route so far</p>
-        <ol class="nb-route hand">
-          {route.map((s) => <li>{s.city}{s.home ? ' (home)' : ''}</li>)}
-        </ol>
-        <svg class="nb-plane" viewBox="0 0 60 48" aria-hidden="true" data-draw>
-          <path class="draw-path" d="M4 25 C20 19, 38 12, 54 6 C47 18, 41 30, 34 42 C31 37, 29 33, 26 28 C19 27, 11 26, 4 25 Z" stroke-width="2.5" />
-          <path class="draw-path" d="M26 28 C35 21, 45 13, 54 6" stroke-width="2.5" />
-        </svg>
-        <p class="nb-foot hand">5 years · {route.length} stops · {projects.length} products</p>
+        <h3 class="nb-label">Looking for</h3>
+        <p class="nb-fact">{profile.availability}</p>
+        <h3 class="nb-label">Where</h3>
+        <p class="nb-fact">Remote, from Bangkok (UTC+7).</p>
+        <h3 class="nb-label">How I work</h3>
+        <ul class="nb-list">
+          {profile.working.map((w) => <li>{w}</li>)}
+        </ul>
       </div>
       <div class="nb-page nb-right">
         <p class="nb-head hand">hello, I’m {profile.name.split(' ')[0]}</p>
@@ -145,7 +143,8 @@ const art: Record<string, string> = {
     </div>
 
     <!-- six papers on the desk -->
-    <ul class="desk-items">
+    <p class="desk-swipe hand" aria-hidden="true">six papers, swipe along →</p>
+    <ul class="desk-items" data-desk-items aria-label="Highlights">
       {
         highlights.map((h, i) => (
           <li class={`desk-item desk-item-${h.desk.kind}`} style={`--rot:${rotations[i % rotations.length]}`} data-cast data-tilt="4" data-lift="6">

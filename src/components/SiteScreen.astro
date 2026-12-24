@@ -10,7 +10,7 @@ interface Props {
   about?: string;
 }
 const { name, link, about } = Astro.props;
-const host = link ? new URL(link).host.replace(/^www\./, '') : 'internal · not public';
+const host = link ? new URL(link).host.replace(/^www\./, '') : 'no public site';
 const short = name.split(/ — | – /)[0];
 ---
 
@@ -27,7 +27,7 @@ const short = name.split(/ — | – /)[0];
     <span class="site-url">{host}</span>
   </div>
   <div class="site-page">
-    <p class="site-h hand">{short}</p>
+    <p class="site-h">{short}</p>
     <p class="site-sub">{about ? about.split('. ')[0].replace(/\.$/, '') : ''}</p>
     <div class="site-lines" aria-hidden="true">
       <span style="--w:92%"></span><span style="--w:74%"></span><span style="--w:58%"></span>
