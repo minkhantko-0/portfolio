@@ -223,6 +223,8 @@
 [data-motion='off'] .sky {
   display: none;
 }
+[data-motion='off'] .hero-status-dot,
+[data-motion='off'] .hero-status-dot::before,
 [data-motion='off'] .hero-status-dot::after,
 [data-motion='off'] .prop-mug .steam {
   animation: none;
