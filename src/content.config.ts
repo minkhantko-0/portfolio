@@ -12,6 +12,8 @@ const work = defineCollection({
     z.object({
       order: z.number(),
       title: z.string(),
+      /** the browser and search title, when it should say more than `title` */
+      pageTitle: z.string().optional(),
       summary: z.string(),
       /** meta description */
       description: z.string(),

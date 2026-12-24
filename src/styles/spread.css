@@ -95,7 +95,7 @@
   height: 44px;
   border-radius: 50%;
   cursor: pointer;
-  color: var(--color-ink-soft);
+  color: var(--color-ink);
 }
 .pin:focus-visible {
   outline-offset: -6px;
@@ -114,18 +114,22 @@
   background: var(--color-marker);
   border-color: var(--color-ink);
 }
-.pin[data-home] {
-  color: var(--color-ink);
-}
 .pin-label {
   position: absolute;
   white-space: nowrap;
   font-size: 1.1rem;
+  font-weight: 500;
   line-height: 1;
   pointer-events: none;
+  /* a halo of the sea, so a name reads over coastlines in either theme */
+  text-shadow:
+    0 0 2px var(--globe-sea),
+    0 0 3px var(--globe-sea),
+    0 0 5px var(--globe-sea),
+    0 0 8px var(--globe-sea);
 }
 .pin[data-home] .pin-label {
-  font-weight: 600;
+  font-weight: 700;
 }
 .pin[data-side='right'] .pin-label {
   left: 100%;
@@ -162,3 +166,148 @@
   transform: scale(1.4);
 }
 
+
+/* ---------- the way on: availability, then one strip with everything in it ---------- */
+.hero-status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  max-width: 36rem;
+  margin-top: 0.9rem;
+  color: var(--color-ink-soft);
+}
+.hero-status-dot {
+  position: relative;
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.dock {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1.75rem;
+  padding: 0.35rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 1.75rem;
+  background: var(--color-card);
+}
+.dock a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease,
+    scale var(--t-press) var(--ease-out);
+}
+.dock a:active {
+  scale: 0.96;
+}
+.dock-main {
+  margin-right: 0.35rem;
+  padding-inline: 1.25rem;
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+.dock-item {
+  padding-inline: 0.8rem;
+}
+.dock-item .icon {
+  transition: translate var(--t-ui) var(--ease-out);
+}
+@media (max-width: 639.98px) {
+  .dock {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  .dock-main {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+  .dock .dock-item {
+    flex-direction: column;
+    gap: 0.2rem;
+    min-height: 3.75rem;
+    padding-inline: 0;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .dock-main:hover {
+    background: color-mix(in srgb, var(--color-action) 85%, var(--color-ink));
+  }
+  .dock-item:hover {
+    background: var(--surface);
+    color: var(--color-action);
+  }
+  .dock-item:hover .icon {
+    translate: 0 -2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-status-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: pulse 2.4s var(--ease-out) infinite;
+  }
+  .dock {
+    animation: rise 700ms var(--ease-expo) 450ms backwards;
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0;
+    scale: 3;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+/* stops everything that moves by itself */
+.motion-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+.motion-toggle .icon {
+  width: 1rem;
+  height: 1rem;
+}
+:root:not([data-motion='off']) .motion-toggle .when-still,
+[data-motion='off'] .motion-toggle .when-moving {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .motion-toggle {
+    display: flex;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .motion-toggle:hover {
+    color: var(--color-action);
+  }
+}

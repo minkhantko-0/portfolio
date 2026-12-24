@@ -1,6 +1,6 @@
 # minkhantko.com
 
-The portfolio of Min Khant Ko, a full-stack engineer in Bangkok. It is a hand-drawn site: a paper globe that flies the route of the work, an isometric town where every building is a project, and a desk with a working lamp and clock.
+The portfolio of Min Khant Ko, a full-stack software engineer in Bangkok, Thailand. It is a hand-drawn site: a paper plane that flies the route of the work around a globe and then down the page, an isometric town where every building is a project, and a desk with a working lamp and clock.
 
 Live at [minkhantko.com](https://minkhantko.com).
 

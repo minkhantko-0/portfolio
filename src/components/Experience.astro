@@ -10,6 +10,11 @@ import { experience } from '../data/resume';
 import { route, stopCount } from '../data/route';
 import SectionHeading from './SectionHeading.astro';
 
+/** employers whose product has a case study */
+const cases: Record<string, { href: string; label: string }> = {
+  'KBZ Bank': { href: '/work/kbz-wiki/', label: 'KBZ Wiki case study' },
+  'MyanCare Telemedicine': { href: '/work/myancare/', label: 'MyanCare case study' },
+};
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
 
@@ -19,7 +24,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   <ol class="jobs">
     {
       experience.map((j) => (
-        <li class="job">
+        <li class="job" id={`job-${slug(j.company)}`}>
           <details>
             <summary>
               <span class="job-dates data">{j.period}</span>
@@ -35,7 +40,12 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 {j.bullets.map((b) => <li>{b}</li>)}
               </ul>
               {j.url && (
-                <p class="mt-2">
+                <p class="mt-2 flex flex-wrap gap-x-6">
+                  {cases[j.company] && (
+                    <a href={cases[j.company].href} class="text-link inline-flex min-h-11 items-center">
+                      {cases[j.company].label}&nbsp;<span class="arrow">→</span>
+                    </a>
+                  )}
                   <a href={j.url} target="_blank" rel="noopener noreferrer" class="text-link inline-flex min-h-11 items-center">
                     {j.company}&nbsp;<span class="arrow">↗</span>
                   </a>

@@ -32,9 +32,9 @@ export const roadLoop = 'M170 110 H650 V490 H170 Z';
 export const roadSpurs = ['M560 490 V600', 'M650 300 H820', 'M170 300 H0'];
 
 export const buildings: Building[] = [
-  { project: 'KBZ Wiki — AI-Powered Bank Agent', key: 'kbz', kind: 'tower', label: 'KBZ Wiki', x: 360, y: 225, w: 110, d: 90, h: 190, app: 'kbz', study: '/work/kbz-wiki' },
-  { project: 'HollywoodPest — Entertainment News Media', key: 'hollywoodpest', kind: 'press', label: 'HollywoodPest', x: 596, y: 532, w: 106, d: 62, h: 74, study: '/work/hollywoodpest' },
-  { project: 'MyanCare TeleHealth App', key: 'myancare', kind: 'clinic', label: 'MyanCare', x: 18, y: 130, w: 120, d: 90, h: 80, app: 'myancare', study: '/work/myancare' },
+  { project: 'KBZ Wiki — AI-Powered Bank Agent', key: 'kbz', kind: 'tower', label: 'KBZ Wiki', x: 360, y: 225, w: 110, d: 90, h: 190, app: 'kbz', study: '/work/kbz-wiki/' },
+  { project: 'HollywoodPest — Entertainment News Media', key: 'hollywoodpest', kind: 'press', label: 'HollywoodPest', x: 596, y: 532, w: 106, d: 62, h: 74, study: '/work/hollywoodpest/' },
+  { project: 'MyanCare TeleHealth App', key: 'myancare', kind: 'clinic', label: 'MyanCare', x: 18, y: 130, w: 120, d: 90, h: 80, app: 'myancare', study: '/work/myancare/' },
   { project: 'Magical Face Luxury Aesthetic Complex', key: 'magical', kind: 'salon', label: 'Magical Face', x: 690, y: 150, w: 100, d: 80, h: 75, app: 'magical' },
   { project: 'Z8 Real Estate', key: 'z8', kind: 'houses', label: 'Z8', x: 690, y: 330, w: 46, d: 150, h: 34, app: 'z8' },
   { project: 'Benchmark — Clinical Performance Platform', key: 'benchmark', kind: 'lab', label: 'Benchmark', x: 500, y: 340, w: 100, d: 80, h: 70 },

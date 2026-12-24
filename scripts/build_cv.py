@@ -62,8 +62,8 @@ jobs = [
         "Advise clients on technology selection, performance, SEO, and deployment strategy, and provide ongoing maintenance and support.",
     ]),
     job("Product Engineer", "Partipost", "https://www.partipost.com/", "Mar 2026 \u2013 Present | Singapore (Remote)", [
-        "Develop and maintain the Partipost mobile application, delivering new features and improving the user experience.",
-        "Maintain and enhance the Partipost Campaign Manager web portal, which brands and agencies use to create and manage campaigns.",
+        "Develop and maintain the Partipost mobile application in React Native, delivering new features and improving the user experience.",
+        "Maintain and enhance the Partipost Campaign Manager web portal in React, which brands and agencies use to create and manage campaigns.",
         "Collaborate with product, design, and back-end teams to ship features on schedule, occasionally helping on the back-end.",
         "Implement responsive UI components and ensure consistent behavior across web and mobile platforms.",
     ]),
@@ -124,7 +124,7 @@ story = [
         link("github.com/minkhantko-0", "https://github.com/minkhantko-0"),
     ]), CONTACT),
     section("PROFESSIONAL SUMMARY", [Paragraph(
-        "Full-stack engineer with 5 years of experience building and shipping web and mobile applications across fintech, "
+        "Full-stack software engineer with 5 years of experience building and shipping web and mobile applications across fintech, "
         "healthcare, SaaS, e-commerce, and influencer marketing, including work with NGOs and non-profit healthcare "
         "organizations. Proficient in React, React Native, Node.js, Next.js, AWS, PostgreSQL, MongoDB, and .NET Core. "
         "Proven ability to lead small teams, integrate AI services, and deliver production-ready products under tight deadlines.", BODY)]),
@@ -162,7 +162,7 @@ story = [
 margin = 20 * mm - 6 + 0.33  # SimpleDocTemplate's frame adds 6pt of its own padding
 SimpleDocTemplate(
     OUT, pagesize=A4, leftMargin=margin, rightMargin=margin, topMargin=12 * mm, bottomMargin=12 * mm,
-    title="Min Khant Ko, Full-Stack Engineer: CV", author="Min Khant Ko", subject="Curriculum vitae",
+    title="Min Khant Ko, Full-Stack Software Engineer: CV", author="Min Khant Ko", subject="Curriculum vitae",
     invariant=1,
 ).build(story)
 print("wrote", OUT)

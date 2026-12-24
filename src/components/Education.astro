@@ -1,7 +1,16 @@
 ---
-/** Education and languages, plainly. */
+/** Education, plainly; and the two languages as a short chat. */
 import { education, languages } from '../data/resume';
 import SectionHeading from './SectionHeading.astro';
+
+/** what each language says, first on arrival, then on a press */
+const says: Record<string, { text: string; lang?: string; sound?: string }[]> = {
+  English: [{ text: 'Hello!' }, { text: 'Thank you!' }],
+  Burmese: [
+    { text: 'မင်္ဂလာပါ', lang: 'my', sound: 'Mingalaba' },
+    { text: 'ကျေးဇူးတင်ပါတယ်', lang: 'my', sound: 'Kyay zu tin ba deh' },
+  ],
+};
 ---
 
 <section class="relative mx-auto max-w-6xl px-6 pb-16 lg:pb-20" aria-labelledby="education">
@@ -16,9 +25,22 @@ import SectionHeading from './SectionHeading.astro';
         {education.notes.map((n) => <li>{n}</li>)}
       </ul>
     </div>
-    <div>
-      <h3 class="edu-title">{languages.join(' and ')}</h3>
-      <p class="hand edu-hello">Hello! Mingalaba!</p>
+    <!-- the two languages, saying hello; a press says thank you -->
+    <div class="chat">
+      {languages.map((name, i) => (
+        <div class:list={['chat-turn', i % 2 && 'chat-turn-right']} style={`--n:${i}`}>
+          <h3 class="chat-name">{name}</h3>
+          <button type="button" class="bubble" data-bubble aria-live="polite">
+            {says[name].map((p, k) => (
+              <span class="bubble-say" data-say hidden={k > 0}>
+                <span lang={p.lang}>{p.text}</span>
+                {p.sound && <span class="bubble-sound">{p.sound}</span>}
+              </span>
+            ))}
+            <span class="bubble-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+      ))}
     </div>
   </div>
 </section>

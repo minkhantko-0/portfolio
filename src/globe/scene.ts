@@ -441,19 +441,18 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
 
   // a focused pin turns the globe to face it
   const lookAt = (lon: number, lat: number, ms = 900) => {
-    const targetYaw = yawFor(lon);
     const targetPitch = MathUtils.clamp(pitchFor(lat), -PITCH_MAX, PITCH_MAX);
-    // shortest way round
-    let fromYaw = yawTarget;
+    // shortest way round: the turn of the target nearest to where the globe is,
+    // so crossing the antimeridian never whirls it the long way back
     const twoPi = Math.PI * 2;
-    fromYaw = fromYaw - twoPi * Math.round((fromYaw - targetYaw) / twoPi);
+    const targetYaw = yawFor(lon) + twoPi * Math.round((yawTarget - yawFor(lon)) / twoPi);
     yawVel = pitchVel = 0;
     if (ms <= 0) {
       yawTarget = targetYaw;
       pitchTarget = targetPitch;
       tween = null;
     } else {
-      tween = { from: [fromYaw, pitchTarget], to: [targetYaw, targetPitch], t0: performance.now(), ms };
+      tween = { from: [yawTarget, pitchTarget], to: [targetYaw, targetPitch], t0: performance.now(), ms };
     }
     invalidate();
   };

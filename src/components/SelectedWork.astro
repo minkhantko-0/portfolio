@@ -28,7 +28,7 @@ const entries = (await getCollection('work')).sort((a, b) => a.data.order - b.da
             <p class="work-role">{data.role} · {data.client}</p>
             <p class="work-summary">{data.summary}</p>
             {data.drawing && <p class="work-note">The screen shown is a drawing. The real one is behind a staff login.</p>}
-            <a class="work-link" href={`/work/${id}`}>
+            <a class="work-link" href={`/work/${id}/`}>
               Read the case study<span class="sr-only">: {data.title}</span> <span class="arrow" aria-hidden="true">→</span>
             </a>
           </div>

@@ -1,99 +1,225 @@
-/* ---------- Contact: a letter ---------- */
-.contact-card {
-  padding: 2.5rem 2rem 2.25rem;
-  border: 2px solid var(--color-ink);
-  border-radius: 1.25rem;
+/* ---------- Contact: the back of an airmail postcard ---------- */
+.postcard {
+  --stripe-a: #cf3b27;
+  --stripe-b: #2a55a8;
+  position: relative;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--stripe-a) 0 1rem,
+    var(--color-card) 1rem 2rem,
+    var(--stripe-b) 2rem 3rem,
+    var(--color-card) 3rem 4rem
+  );
+}
+[data-theme='dark'] .postcard {
+  --stripe-a: #a8402f;
+  --stripe-b: #2f6f8a;
+}
+.postcard-in {
+  display: grid;
+  gap: 2.5rem;
+  padding: 2rem 1.25rem;
+  border-radius: 0.4rem;
   background: var(--color-card);
-  overflow: hidden;
 }
 @media (min-width: 640px) {
-  .contact-card {
-    padding: 3.5rem 3rem 3rem 13.5rem;
+  .postcard-in {
+    padding: 2.75rem;
   }
 }
-/* the airmail edge */
-.contact-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 0.9rem;
-  background-image: repeating-linear-gradient(
-    -53deg,
-    var(--color-accent) 0 0.6rem,
-    transparent 0.6rem 1.2rem,
-    var(--color-marker) 1.2rem 1.8rem,
-    transparent 1.8rem 2.4rem
-  );
-  border-bottom: 2px solid var(--color-ink);
+@media (min-width: 960px) {
+  .postcard-in {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 0;
+    padding: 3.25rem 3rem;
+  }
+  .postcard-message {
+    padding-right: 3rem;
+    text-wrap: pretty;
+  }
+  .postcard-address {
+    padding-left: 3rem;
+    border-left: 2px solid var(--color-line);
+  }
+}
+
+/* the address, and the two things to do with it, as one piece */
+.mailbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 2rem;
+  padding: 0.35rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 1.75rem;
+  background: var(--color-paper);
+}
+.mailbar-address {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1.1rem 0.6rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mailbar-copy,
+.mailbar-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t-hover) ease, color var(--t-hover) ease, scale var(--t-press) var(--ease-out);
+}
+.mailbar-send {
+  padding-inline: 1.2rem;
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+.mailbar :is(a, button):active {
+  scale: 0.96;
+}
+.mailbar-copy .when-done,
+.mailbar-copy.is-done .when-idle {
+  display: none;
+}
+.mailbar-copy.is-done .when-done {
+  display: block;
+  animation: pop 320ms var(--ease-out);
+}
+@media (max-width: 519.98px) {
+  .mailbar {
+    width: 100%;
+  }
+  .mailbar-address {
+    flex: 1 0 100%;
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+  .mailbar-copy,
+  .mailbar-send {
+    flex: 1;
+  }
+  .mailbar-copy {
+    background: var(--surface);
+  }
+}
+/* keeps its line, so the message does not push anything down */
+.contact-status {
+  min-height: 1.5rem;
+  margin-top: 0.6rem;
+  color: var(--color-ink-soft);
+}
+
+/* the stamp, and the postmark over its corner */
+.postcard-post {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+.stamp {
+  flex: none;
+  width: 6rem;
+  rotate: 3deg;
+}
+.stamp-paper {
+  fill: var(--color-paper);
+  stroke: var(--color-ink-soft);
+  stroke-width: 5;
+  stroke-dasharray: 0.1 8;
+  stroke-linecap: round;
+}
+.stamp-sky {
+  fill: color-mix(in srgb, var(--color-accent) 22%, var(--color-card));
+}
+.stamp-sun {
+  fill: var(--color-marker);
+}
+.stamp-hill {
+  fill: var(--color-accent);
+}
+.stamp-plane {
+  fill: var(--color-card);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.stamp-text {
+  font: 600 11px var(--font-mono);
+  fill: var(--color-ink);
 }
 .postmark {
-  position: absolute;
-  left: 2rem;
-  top: 2.5rem;
-  display: none;
+  position: relative;
+  z-index: 1;
   width: 10rem;
+  margin: 1.4rem -2.6rem 0 0;
   color: var(--color-ink-soft);
-  rotate: -8deg;
+  rotate: -9deg;
 }
-@media (min-width: 640px) {
-  .postmark {
-    display: block;
-  }
-}
-.postmark-ring {
+.postmark-ring,
+.postmark-wave {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
+  stroke-linecap: round;
 }
 .postmark-ring.thin {
   stroke-width: 1.2;
 }
 .postmark-text {
+  font: 700 11.5px var(--font-sans);
   fill: currentColor;
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-.postmark-wave {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.contact-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0.35rem 1rem;
-  border-radius: 999px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.contact-pill svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-/* the page's chip tone is made for paper; on the card it needs its own step */
-.contact-card :is(.chip, .button-secondary):not(:hover) {
-  background: color-mix(in srgb, var(--color-ink) 11%, var(--color-card));
+/* the ruled lines an address goes on */
+.postcard-lines {
+  margin-top: 1.25rem;
 }
-.contact-copy {
-  cursor: pointer;
+.postcard-lines a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  border-bottom: 1.5px solid var(--color-line);
+  font-weight: 600;
+  transition: color var(--t-hover) ease, border-color var(--t-hover) ease, padding-left var(--t-ui) var(--ease-out);
 }
-.contact-address {
-  overflow-wrap: anywhere;
+.line-arrow {
+  margin-left: auto;
+  transition: translate var(--t-ui) var(--ease-out);
 }
-/* keeps its line, so the message does not push the links down */
-.contact-status {
-  min-height: 1.5rem;
-  color: var(--color-ink-soft);
+@media (hover: hover) and (pointer: fine) {
+  .mailbar-address:hover,
+  .mailbar-copy:hover {
+    color: var(--color-action);
+  }
+  .mailbar-send:hover {
+    background: color-mix(in srgb, var(--color-action) 85%, var(--color-ink));
+  }
+  .postcard-lines a:hover {
+    padding-left: 0.4rem;
+    color: var(--color-action);
+    border-color: currentColor;
+  }
+  .postcard-lines a:hover .line-arrow {
+    translate: 3px -3px;
+  }
+}
+
+/* the plane a copied address leaves on (contact.ts) */
+.sent-plane {
+  position: fixed;
+  z-index: 60;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-action);
+  pointer-events: none;
 }
