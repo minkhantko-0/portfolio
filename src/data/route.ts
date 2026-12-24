@@ -44,7 +44,7 @@ export const route: Stop[] = [
       'Websites and web tooling for Sun Community Health, a national healthcare NGO.',
     ],
     links: [
-      { label: 'KBZ Wiki', href: 'https://kbzwiki.kbzbank.com/' },
+      { label: 'KBZ Bank', href: 'https://www.kbzbank.com/en/' },
       { label: 'MyanCare', href: 'https://myancare.org/' },
     ],
     note: 'where it started',
