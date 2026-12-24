@@ -60,9 +60,9 @@ export const route: Stop[] = [
     role: 'Product Engineer',
     period: 'Mar 2026 – Present',
     bullets: [
-      'Back-end API integrations for the Partipost mobile app: contract schemas, data-fetching patterns, the works.',
-      'The Campaign Manager web portal used by brands and agencies, from rendering logic to API consumption.',
-      'Responsive UI and shared component-library contributions, shipped in an agile cycle with product, design, and back-end.',
+      'The Partipost mobile app, from new features to its API integrations.',
+      'The Campaign Manager web portal, which brands and agencies use to create and manage campaigns.',
+      'Responsive UI and shared components, with occasional help on the back-end.',
     ],
     links: [{ label: 'Partipost', href: 'https://www.partipost.com/' }],
     label: 'below',

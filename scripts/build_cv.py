@@ -64,13 +64,13 @@ jobs = [
     job("Product Engineer", "Partipost", "https://www.partipost.com/", "Mar 2026 \u2013 Present | Singapore (Remote)", [
         "Develop and maintain the Partipost mobile application, delivering new features and improving the user experience.",
         "Maintain and enhance the Partipost Campaign Manager web portal, which brands and agencies use to create and manage campaigns.",
-        "Collaborate with product, design, and back-end teams to ship features on schedule.",
+        "Collaborate with product, design, and back-end teams to ship features on schedule, occasionally helping on the back-end.",
         "Implement responsive UI components and ensure consistent behavior across web and mobile platforms.",
     ]),
     job("Supervising Full-Stack Developer", "KBZ Bank", "https://www.kbzbank.com/en/", "Oct 2024 \u2013 Mar 2026 | Myanmar", [
         "Led development of KBZ Wiki, the bank\u2019s first AI-integrated product: an AI-powered bank agent that answers questions about policies, announcements, and loan products, built on AWS Bedrock and related AWS services.",
         "Upgraded Firebase Cloud Messaging from the legacy APIs to HTTP v1, improving push notification reliability.",
-        "Supervised the React front-end development of the Employee Loan Project, ensuring code quality and timely delivery.",
+        "Led and supervised the React front-end development of the Employee Loan Project, and helped build its APIs and set up its infrastructure.",
         "Managed end-to-end development, deployment, and integration of the Earthquake Home Loan Project for bank employees.",
     ]),
     job("Cloud &amp; DevOps Consultant / Full-Stack Developer", "TwoSteps.ai", "https://twosteps.ai/", "Apr 2024 \u2013 Oct 2024 | Remote (Contract)", [
