@@ -22,15 +22,6 @@
   --win: color-mix(in srgb, var(--color-marker) 38%, var(--color-card));
   --door: var(--color-paper);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .town {
-    --road: color-mix(in srgb, var(--color-ink) 16%, var(--color-card));
-    --road-line: color-mix(in srgb, var(--color-ink) 45%, var(--color-card));
-    --wall: color-mix(in srgb, var(--color-ink) 9%, var(--color-card));
-    --win: color-mix(in srgb, var(--color-marker) 38%, var(--color-card));
-    --door: var(--color-paper);
-  }
-}
 
 /* ---- the row above: one hint, and town or list ---- */
 .town-bar {

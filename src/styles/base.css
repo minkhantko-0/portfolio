@@ -2,8 +2,7 @@
    - action: links, buttons, anything you can press. Nothing else.
    - accent (the pen): handwriting, drawn ink, map pins. Never a control.
    - highlight: at most once per screen.
-   Night flight is written twice below (the visitor's choice, and the system
-   setting for visitors without JS); keep the two in step. */
+   Night flight is the default; the button in the header switches to Air mail. */
 @theme {
   --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
@@ -64,24 +63,6 @@
   --color-line: #2c3943;
   --shade: 0 0 0;
   --lamplight: 255 214 130;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --color-paper: #0f161c;
-    --color-card: #1a242d;
-    --color-ink: #e6ebe8;
-    --color-ink-soft: #a4b1b8;
-    --color-accent: #58c9bb;
-    --color-action: #ffc84a;
-    --color-on-action: #17130a;
-    --color-marker: #ffc84a;
-    --color-highlight: #5b4a14;
-    --color-home: #ffc84a;
-    --color-line: #2c3943;
-    --shade: 0 0 0;
-    --lamplight: 255 214 130;
-  }
 }
 
 @view-transition {

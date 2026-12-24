@@ -39,12 +39,6 @@
   --globe-sea: #16232d;
   --globe-land: #263844;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .globe {
-    --globe-sea: #16232d;
-    --globe-land: #263844;
-  }
-}
 
 /* the globe answers the hand once the 3D scene is live; until then it is a drawing */
 .globe {

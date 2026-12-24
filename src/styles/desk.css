@@ -39,18 +39,6 @@
   --clock-bg: #070b0f;
   --clock-ink: var(--color-ink);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .desk {
-    --lamp-near: 0.3;
-    --lamp-far: 0.12;
-    --lamp-on-paper: 0.1;
-    --lamp-cone: 0.2;
-    --room: 0.55;
-    --note-tint: 12%;
-    --clock-bg: #070b0f;
-    --clock-ink: var(--color-ink);
-  }
-}
 /* at night the light also falls on the papers themselves */
 .desk::after {
   content: '';

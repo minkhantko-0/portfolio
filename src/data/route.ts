@@ -149,7 +149,7 @@ export const route: Stop[] = [
       'Working remotely for Partipost in Singapore and Voix Advisory in Prague.',
       'Earlier, from April to October 2024: a remote contract with TwoSteps.ai on the Benchmark clinical platform, its ELK observability stack, and infrastructure across AWS, Azure, GCP, and Cloudflare.',
     ],
-    links: [{ label: 'Benchmark', href: 'https://www.benchmarkps.org/' }],
+    links: [{ label: 'TwoSteps.ai', href: 'https://twosteps.ai/' }],
     note: 'home base',
     label: 'right',
   },
