@@ -1,6 +1,6 @@
 /**
- * "Copy" on the postcard. The address is read from the mail link when pressed,
- * because Cloudflare hides it in the served HTML and restores it on load. If
+ * "Copy" on the postcard. The address is read from the Gmail link, because
+ * Cloudflare hides the printed one in the served HTML and restores it on load. If
  * the clipboard is refused, the printed address is selected and the status
  * says so. A copied address leaves on a paper plane.
  */
@@ -41,7 +41,7 @@ export function initContact() {
     // emptied first, so a second press is announced again
     status.textContent = '';
     try {
-      await navigator.clipboard.writeText(decodeURIComponent(link.href.replace(/^mailto:/, '')));
+      await navigator.clipboard.writeText(new URL(link.href).searchParams.get('to') ?? '');
       status.textContent = 'Email address copied.';
       button.classList.add('is-done');
       sendPlane();

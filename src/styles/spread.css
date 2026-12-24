@@ -171,7 +171,7 @@
 .hero-status {
   display: flex;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: 0.8rem;
   max-width: 36rem;
   margin-top: 0.9rem;
   color: var(--color-ink-soft);
@@ -256,22 +256,39 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* a live signal: the dot breathes, and two rings leave it in turn */
+  .hero-status-dot {
+    animation: breathe 2s ease-in-out infinite;
+  }
+  .hero-status-dot::before,
   .hero-status-dot::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: inherit;
-    animation: pulse 2.4s var(--ease-out) infinite;
+    background: var(--color-accent);
+    animation: signal-ring 2s ease-out infinite;
+  }
+  .hero-status-dot::after {
+    animation-delay: 1s;
   }
   .dock {
     animation: rise 700ms var(--ease-expo) 450ms backwards;
   }
 }
-@keyframes pulse {
+@keyframes signal-ring {
+  from {
+    opacity: 0.55;
+    scale: 1;
+  }
   to {
     opacity: 0;
-    scale: 3;
+    scale: 3.4;
+  }
+}
+@keyframes breathe {
+  50% {
+    scale: 1.2;
   }
 }
 @keyframes rise {

@@ -7,7 +7,7 @@ export const GET: APIRoute = ({ site }) => {
 
 > ${profile.title} in Bangkok, Thailand, working remotely. ${profile.availability}
 
-${profile.summary}
+${profile.about.statement} ${profile.about.now}
 
 Contact: ${new URL('/#contact', site)}
 GitHub: ${profile.github}

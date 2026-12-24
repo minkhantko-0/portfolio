@@ -3,10 +3,11 @@
  * The first screen: the name, who he is, what he is available for, and the
  * globe beside it. The words never wait for JavaScript or an animation; only
  * the ink around them moves. The globe is drawn at build time (GlobeStatic)
- * and the 3D version fades in over it later. When a visitor opens the route
- * (Experience.astro) the globe moves there and a copy of the drawing stays.
+ * and the 3D version fades in over it later. When a visitor reaches
+ * the route (Experience.astro) the globe moves there and a copy of the drawing
+ * stays until they come back.
  */
-import { profile } from '../data/resume';
+import { profile, writeUrl } from '../data/resume';
 import GlobeStatic from './GlobeStatic.astro';
 import Icon from './Icon.astro';
 
@@ -63,7 +64,7 @@ const nameWords = profile.name.split(' ').map((word) => ({
     <!-- every way on from here, in one strip -->
     <div class="dock">
       <a href="#work" class="dock-main" data-magnet>See the work <Icon name="plane" class="dock-plane" /></a>
-      <a href={`mailto:${profile.email}`} class="dock-item"><Icon name="mail" /><span>Email</span></a>
+      <a href={writeUrl} target="_blank" rel="noopener noreferrer" class="dock-item"><Icon name="mail" /><span>Email</span></a>
       <a href={profile.cvFile} download class="dock-item"><Icon name="download" /><span>CV</span></a>
       <a href={profile.github} target="_blank" rel="noopener noreferrer me" class="dock-item"><Icon name="github" /><span>GitHub</span></a>
       <a href={profile.linkedin} target="_blank" rel="noopener noreferrer me" class="dock-item"><Icon name="linkedin" /><span>LinkedIn</span></a>

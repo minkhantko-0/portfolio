@@ -1,7 +1,7 @@
 ---
 /**
- * About, as a desk seen from above. An open notebook holds what he is
- * looking for, how he works, and the summary (which inks in as it is read); a flip clock keeps
+ * About, as a desk seen from above. An open notebook holds what he
+ * does (which inks in as it is read), what he is doing now, and how a project goes; a flip clock keeps
  * Bangkok's time to the second; a lamp lights the desk where the pointer is
  * (desk.ts turns its head and lays every object's shade away from it);
  * the six highlights are papers on the desk, each on its own drawing that
@@ -11,6 +11,7 @@
  */
 import { profile, highlights } from '../data/resume';
 import { buildings } from '../data/town';
+import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
 
 const labelFor = (key?: string) => buildings.find((b) => b.key === key)?.label;
@@ -91,18 +92,21 @@ const art: Record<string, string> = {
     <!-- the notebook -->
     <div class="desk-notebook" data-cast data-tilt="1.5" data-lift="3">
       <div class="nb-page nb-left">
-        <h3 class="nb-label">Looking for</h3>
-        <p class="nb-fact">{profile.availability}</p>
-        <h3 class="nb-label">Where</h3>
-        <p class="nb-fact">Remote, from Bangkok (UTC+7).</p>
-        <h3 class="nb-label">How I work</h3>
-        <ul class="nb-list">
-          {profile.working.map((w) => <li>{w}</li>)}
-        </ul>
+        <p class="nb-hello hand">hello, I’m {profile.name.split(' ')[0]}</p>
+        <p class="nb-statement display" data-fill>{profile.about.statement}</p>
+        <p class="nb-now">{profile.about.now}</p>
       </div>
       <div class="nb-page nb-right">
-        <p class="nb-head hand">hello, I’m {profile.name.split(' ')[0]}</p>
-        <p class="nb-text" data-fill>{profile.summary}</p>
+        <h3 class="nb-label">How a project goes</h3>
+        <ol class="nb-steps">
+          {profile.about.steps.map((s) => (
+            <li>
+              <span class="nb-step-mark"><Icon name={s.icon} /></span>
+              <h4>{s.title}</h4>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
       <svg class="nb-spiral" viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true">
         {Array.from({ length: 11 }, (_, i) => <ellipse cx="12" cy={18 + i * 36} rx="9" ry="5" />)}
