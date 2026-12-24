@@ -13,25 +13,13 @@
  * The scrubbed flight runs only where the globe is held beside the chapters
  * (wide screens). Paused, the whole route is drawn and the plane is at home.
  */
-import {
-  BufferGeometry,
-  DoubleSide,
-  EdgesGeometry,
-  Float32BufferAttribute,
-  Group,
-  Line,
-  LineBasicMaterial,
-  LineDashedMaterial,
-  LineSegments,
-  Mesh,
-  MeshBasicMaterial,
-  Vector3,
-} from 'three';
+import { BufferGeometry, Group, Line, LineDashedMaterial, Vector3 } from 'three';
 import type { gsap as Gsap } from 'gsap';
 import type { GlobeHandle } from './scene';
 import { route } from '../data/route';
 import { palettes, currentTheme } from './palette';
 import { motionOn } from '../scripts/motion';
+import { along, createPlane, type Pose } from './plane';
 
 const SEGMENTS = 72;
 
@@ -41,41 +29,6 @@ function legs() {
   const stops = route.filter((s) => s !== home);
   const order = [home, ...stops, home];
   return order.slice(1).map((to, i) => ({ from: order[i], to }));
-}
-
-/** a great-circle arc from a to b on the unit sphere, lifted in the middle like a flight */
-function arc(a: Vector3, b: Vector3, radius: number, lift: number) {
-  const ua = a.clone().normalize();
-  const ub = b.clone().normalize();
-  const angle = ua.angleTo(ub);
-  const pts: Vector3[] = [];
-  const tmp = new Vector3();
-  for (let i = 0; i <= SEGMENTS; i++) {
-    const t = i / SEGMENTS;
-    // slerp
-    if (angle < 1e-4) tmp.copy(ua);
-    else tmp.copy(ua).multiplyScalar(Math.sin((1 - t) * angle) / Math.sin(angle)).addScaledVector(ub, Math.sin(t * angle) / Math.sin(angle));
-    const h = 1 + lift * Math.sin(Math.PI * t) * Math.min(1, angle / 1.2);
-    pts.push(tmp.clone().multiplyScalar(radius * h));
-  }
-  return { pts, angle };
-}
-
-/** a paper plane, nose along +z, folded keel below */
-function paperPlane(size: number) {
-  const g = new Group();
-  const n = [0, 0, size * 0.6];
-  const l = [-size * 0.38, size * 0.08, -size * 0.4];
-  const r = [size * 0.38, size * 0.08, -size * 0.4];
-  const c = [0, -size * 0.04, -size * 0.38];
-  const k = [0, -size * 0.22, -size * 0.3];
-  const body = new BufferGeometry();
-  body.setAttribute('position', new Float32BufferAttribute([...n, ...l, ...c, ...n, ...c, ...r, ...n, ...c, ...k], 3));
-  body.computeVertexNormals();
-  const paper = new MeshBasicMaterial({ side: DoubleSide });
-  const ink = new LineBasicMaterial();
-  g.add(new Mesh(body, paper), new LineSegments(new EdgesGeometry(body, 10), ink));
-  return { plane: g, paper, ink };
 }
 
 function lonLatOf(v: Vector3) {
@@ -108,64 +61,59 @@ export function createFlight(globe: GlobeHandle, gsap: typeof Gsap): Flight | un
   globe.surface.add(rig);
   const R = globe.radius;
   const dashes = new LineDashedMaterial({ dashSize: 6, gapSize: 5, transparent: true, opacity: 0.85 });
-  const trails: { line: Line; total: number }[] = [];
-  const paths: Vector3[][] = [];
-  for (const { from, to } of legs()) {
-    const a = globe.point(from.lon, from.lat);
-    const b = globe.point(to.lon, to.lat);
-    const { pts } = arc(a, b, R, 0.16);
-    paths.push(pts);
-    // the trail hugs the surface; the plane flies above it
-    const ground = arc(a, b, R, 0).pts.map((p) => p.multiplyScalar(1.004));
-    const geometry = new BufferGeometry().setFromPoints(ground);
-    const line = new Line(geometry, dashes);
+  const ways = legs().map(({ from, to }) => ({
+    from: globe.point(from.lon, from.lat).normalize(),
+    to: globe.point(to.lon, to.lat).normalize(),
+  }));
+  // each trail lies just clear of the uneven paper; the plane flies above it
+  const trails = ways.map(({ from, to }) => {
+    const points = Array.from({ length: SEGMENTS + 1 }, (_, i) => along(from, to, i / SEGMENTS).multiplyScalar(R * 1.014));
+    const line = new Line(new BufferGeometry().setFromPoints(points), dashes);
     line.computeLineDistances();
-    line.geometry.setDrawRange(0, 0);
     rig.add(line);
-    trails.push({ line, total: ground.length });
-  }
-  const { plane, paper, ink } = paperPlane(R * 0.17);
-  rig.add(plane);
+    return line;
+  });
+  const plane = createPlane(ways, R, globe.surface);
+  // the names on the globe sit above it: one the plane crosses steps back
+  globe.clearNamesFor(plane.position, R * 0.065);
   const dye = () => {
     const p = palettes[currentTheme()];
     dashes.color.set(p.accent);
-    // solid ink with pale folds, so it stands out from the drawn countries
-    paper.color.set(p.ink);
-    ink.color.set(p.sea);
+    plane.dye(p, currentTheme() === 'dark');
     globe.invalidate();
   };
   dye();
   addEventListener('theme:change', dye);
 
-  const forward = new Vector3();
-  const up = new Vector3();
-  // the plane banks with the speed of the scroll and settles as it stops
+  // the plane leans with the speed of the scroll and settles as it stops
   let roll = 0;
   let rollTarget = 0;
-  const placePlane = (leg: number, t: number, follow: boolean) => {
-    const pts = paths[leg];
-    const i = Math.min(SEGMENTS - 1, Math.floor(t * SEGMENTS));
-    const f = t * SEGMENTS - i;
-    plane.position.lerpVectors(pts[i], pts[i + 1], f);
-    forward.subVectors(pts[Math.min(SEGMENTS, i + 1)], pts[i]).add(plane.position);
-    up.copy(plane.position).normalize();
-    plane.up.copy(up);
-    plane.lookAt(forward);
+  // the scroll can go back up: the plane then turns round and flies the leg home
+  const about = { angle: 0, back: false };
+  let now: Pose = { leg: 0, t: 0 };
+  const show = (pose: Pose) => {
+    now = pose;
     roll += (rollTarget - roll) * 0.18;
-    plane.rotateZ(roll);
-    if (!follow) return;
+    plane.pose(pose, about.angle, roll);
+    trails.forEach((line, k) => line.geometry.setDrawRange(0, k < pose.leg ? SEGMENTS + 1 : k === pose.leg ? Math.floor(pose.t * SEGMENTS) + 1 : 0));
+    globe.invalidate();
+  };
+  const follow = () => {
     const at = lonLatOf(plane.position);
-    globe.lookAt(at.lon, at.lat, 0);
+    // follow it round, but keep the globe closer to upright than the plane goes
+    globe.lookAt(at.lon, at.lat * 0.7, 0);
+  };
+  const faceBack = (back: boolean) => {
+    if (about.back === back) return;
+    about.back = back;
+    gsap.to(about, { angle: back ? Math.PI : 0, duration: 0.45, ease: 'sine.inOut', overwrite: true, onUpdate: () => mm && show(now) });
   };
   const rest = () => {
-    trails.forEach(({ line, total }) => line.geometry.setDrawRange(0, total));
-    const last = paths[paths.length - 1];
-    plane.position.copy(last[SEGMENTS]);
-    forward.subVectors(last[SEGMENTS], last[SEGMENTS - 1]).add(plane.position);
-    up.copy(plane.position).normalize();
-    plane.up.copy(up);
-    plane.lookAt(forward);
-    globe.invalidate();
+    gsap.killTweensOf(about);
+    about.angle = 0;
+    about.back = false;
+    roll = rollTarget = 0;
+    show({ leg: ways.length - 1, t: 1 });
   };
 
   // ---------- progress → state ----------
@@ -181,16 +129,13 @@ export function createFlight(globe: GlobeHandle, gsap: typeof Gsap): Flight | un
   const apply = (p: number) => {
     const leg = Math.min(n - 1, Math.floor(p * n));
     const local = p * n - leg;
-    const t = Math.min(1, local / FLY);
-    for (let k = 0; k < trails.length; k++) {
-      const { line, total } = trails[k];
-      line.geometry.setDrawRange(0, k < leg ? total : k === leg ? Math.round(t * total) : 0);
-    }
+    // the first part of the chapter flies; then, before the next, it turns to face it
+    const last = leg === n - 1;
+    show({ leg, t: Math.min(1, local / FLY), turn: last ? 0 : Math.max(0, Math.min(1, (local - FLY - 0.08) / 0.24)) });
     // before the first chapter the globe stays as drawn (or as the visitor left it)
-    placePlane(leg, t, p > 0);
+    if (p > 0) follow();
     setActive(p <= 0 ? -1 : leg);
     globe.allowIdle(p <= 0);
-    globe.invalidate();
   };
 
   // ---------- the tour: the plane flies the route by itself in the hero ----------
@@ -200,19 +145,17 @@ export function createFlight(globe: GlobeHandle, gsap: typeof Gsap): Flight | un
   let held = false;
   let onScreen = true;
   const mayTour = () => !mm && !held && onScreen && motionOn();
-  const flyLeg = (leg: number, t: number) => {
-    trails.forEach(({ line, total }, k) => line.geometry.setDrawRange(0, k < leg ? total : k === leg ? Math.round(t * total) : 0));
-    placePlane(leg, t, false);
-    const at = lonLatOf(plane.position);
-    // follow it round, but keep the globe closer to upright than the plane goes
-    globe.lookAt(at.lon, at.lat * 0.6, 0);
-  };
   const makeTour = () => {
-    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1 });
-    paths.forEach((pts, leg) => {
-      const at = { t: 0 };
-      const seconds = 2.2 + pts[0].angleTo(pts[SEGMENTS]) * 1.9;
-      tl.fromTo(at, { t: 0 }, { t: 1, duration: seconds, ease: 'sine.inOut', immediateRender: false, onUpdate: () => flyLeg(leg, at.t) }, '+=0.7');
+    const tl = gsap.timeline({ repeat: -1 });
+    ways.forEach((_, leg) => {
+      const at = { t: 0, turn: 0 };
+      const step = () => {
+        show({ leg, t: at.t, turn: at.turn });
+        follow();
+      };
+      // a gentle run-up and roll-out, a steady cruise; then a pause, and the turn
+      tl.fromTo(at, { t: 0, turn: 0 }, { t: 1, duration: 2.8 + plane.angles[leg] * 1.9, ease: 'sine.inOut', immediateRender: false, onUpdate: step }, '+=0.35');
+      tl.fromTo(at, { turn: 0 }, { turn: 1, duration: 0.8, ease: 'none', immediateRender: false, onUpdate: step }, '+=0.5');
     });
     return tl;
   };
@@ -286,7 +229,8 @@ export function createFlight(globe: GlobeHandle, gsap: typeof Gsap): Flight | un
           scrub: 0.6,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            rollTarget = Math.max(-1, Math.min(1, self.getVelocity() / 2500)) * -0.45;
+            rollTarget = Math.max(-1, Math.min(1, self.getVelocity() / 2500)) * -0.35;
+            faceBack(self.direction < 0);
           },
         },
       });

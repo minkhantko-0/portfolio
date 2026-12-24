@@ -128,6 +128,12 @@
     0 0 5px var(--globe-sea),
     0 0 8px var(--globe-sea);
 }
+.pin-label {
+  transition: opacity 200ms ease;
+}
+.pin-label.is-crossed {
+  opacity: 0.12;
+}
 .pin[data-home] .pin-label {
   font-weight: 700;
 }
