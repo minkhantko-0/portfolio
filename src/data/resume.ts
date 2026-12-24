@@ -1,6 +1,6 @@
 export const profile = {
   name: "Min Khant Ko",
-  title: "Full-Stack Engineer",
+  title: "Full-Stack Software Engineer",
   /** how he works, for the About notebook; each line restates a job or highlight below */
   working: [
     "Scope first: goals become a technical roadmap.",
@@ -97,8 +97,8 @@ export const experience: Job[] = [
     location: "Singapore (Remote)",
     line: "The Partipost mobile app and the Campaign Manager web portal brands use.",
     bullets: [
-      "Develop and maintain the Partipost mobile app, from new features to its API integrations.",
-      "Maintain and enhance the Campaign Manager web portal, which brands and agencies use to create and manage campaigns.",
+      "Develop and maintain the Partipost mobile app in React Native, from new features to its API integrations.",
+      "Maintain and enhance the Campaign Manager web portal in React, which brands and agencies use to create and manage campaigns.",
       "Ship responsive UI and shared components with the product, design, and back-end teams, and occasionally help on the back-end.",
     ],
     annotate: [{ phrase: "Campaign Manager", type: "underline" }],
@@ -311,12 +311,13 @@ export const projects: Project[] = [
  * projects[].tech; Skills.astro finds the projects and links to them, and the
  * build fails if a skill has none.
  */
-export const skills: { group: string; items: { name: string; tech: string[] }[] }[] = [
+/** `tech` finds the projects that prove a skill; `jobs` names employers who are not in the town */
+export const skills: { group: string; items: { name: string; tech: string[]; jobs?: string[] }[] }[] = [
   {
     group: "Web and mobile",
     items: [
-      { name: "React", tech: ["React"] },
-      { name: "React Native", tech: ["React Native"] },
+      { name: "React", tech: ["React"], jobs: ["Partipost"] },
+      { name: "React Native", tech: ["React Native"], jobs: ["Partipost"] },
       { name: "Next.js", tech: ["Next.js"] },
       { name: "TypeScript", tech: ["TypeScript"] },
       { name: "Astro", tech: ["Astro"] },

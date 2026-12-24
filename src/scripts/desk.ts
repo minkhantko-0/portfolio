@@ -2,7 +2,7 @@
  * The desk (Desk.astro). The lamp lights where the pointer is: the pool of
  * light on the desk follows it, the lamp's head turns toward it, and every
  * object's shade falls away from it. The flip clock on the desk shows
- * Bangkok's time to the second, each digit turning over as it changes.
+ * Bangkok's time to the second: three cards, each turning over as it changes.
  * The pointer's light is desktop only; touch screens keep the lamp where
  * it stands.
  */
@@ -76,7 +76,7 @@ export function initDesk() {
   // ---------- the clock: Bangkok, to the second ----------
   const clock = desk.querySelector<HTMLElement>('[data-desk-clock]');
   if (clock) {
-    const digits = Array.from(clock.querySelectorAll<HTMLElement>('.flap')).map((el) => new Flap(el));
+    const cards = Array.from(clock.querySelectorAll<HTMLElement>('.flap')).map((el) => new Flap(el));
     const sr = clock.querySelector<HTMLElement>('[data-clock-sr]');
     const vs = clock.querySelector<HTMLElement>('[data-clock-vs]');
     const fmt = (zone?: string, seconds = true) =>
@@ -88,9 +88,9 @@ export function initDesk() {
         timeZone: zone,
       }).format(new Date());
     const tick = (animate: boolean) => {
-      const t = fmt('Asia/Bangkok').replace(/:/g, '');
-      digits.forEach((f, i) => (animate ? f.flipTo(t[i]) : f.show(t[i])));
-      if (sr) sr.textContent = `${t.slice(0, 2)}:${t.slice(2, 4)} in Bangkok. `;
+      const t = fmt('Asia/Bangkok').split(':');
+      cards.forEach((f, i) => (animate ? f.flipTo(t[i]) : f.show(t[i])));
+      if (sr) sr.textContent = `${t[0]}:${t[1]} in Bangkok. `;
       if (vs) {
         const here = fmt(undefined, false);
         const bkk = fmt('Asia/Bangkok', false);

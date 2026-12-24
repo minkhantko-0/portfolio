@@ -198,23 +198,6 @@ body {
   }
 }
 
-.icon-link {
-  display: inline-grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  color: var(--color-ink);
-  transition:
-    transform var(--t-ui) var(--ease-out),
-    color var(--t-hover) ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .icon-link:hover {
-    color: var(--color-action);
-    transform: translateY(-3px);
-  }
-}
-
 .text-link {
   color: inherit;
   text-decoration: underline;

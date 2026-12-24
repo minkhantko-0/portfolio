@@ -212,9 +212,11 @@
   rotate: -20deg;
 }
 
-/* the clock: a dark body, cream flaps */
+/* the clock: a small dark case, three cards of two digits, each split across
+   the middle and hung on a pin at either side */
 .desk-clock {
-  --flap: 2rem;
+  --flap: 3.1rem;
+  --card: color-mix(in srgb, var(--clock-bg) 84%, #ffffff); /* taste-skill-ignore: a card one step off its case */
   grid-column: 9 / 13;
   grid-row: 1;
   display: none;
@@ -223,54 +225,97 @@
   max-width: 100%;
   /* stands under the lamp, clear of its arm */
   margin-top: 13rem;
-  padding: 1rem 1.1rem 0.9rem;
-  border-radius: 0.9rem;
+  padding: 0.6rem 0.6rem 0.5rem;
+  border-radius: 0.8rem;
   background: var(--clock-bg);
   color: var(--clock-ink);
 }
 .js .desk-clock {
   display: block;
 }
+/* two feet */
+.desk-clock::before,
+.desk-clock::after {
+  content: '';
+  position: absolute;
+  bottom: -0.35rem;
+  width: 1.6rem;
+  height: 0.4rem;
+  border-radius: 0 0 0.3rem 0.3rem;
+  background: var(--clock-bg);
+}
+.desk-clock::before {
+  left: 1.1rem;
+}
+.desk-clock::after {
+  right: 1.1rem;
+}
 .clock-body {
   display: flex;
-  align-items: center;
-  gap: 0.3rem;
+  gap: 0.4rem;
 }
-.clock-group {
-  display: inline-flex;
-  gap: 3px;
+.clock-card {
+  position: relative;
+  display: block;
+}
+/* the pins the cards turn on */
+.clock-card::before,
+.clock-card::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 0.3rem);
+  width: 0.2rem;
+  height: 0.6rem;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--clock-ink) 55%, var(--clock-bg));
+}
+.clock-card::before {
+  left: -0.1rem;
+}
+.clock-card::after {
+  right: -0.1rem;
 }
 .desk-clock .flap {
+  --flap-bg: var(--card);
+  display: block;
+  height: calc(var(--flap) * 1.06);
   margin-right: 0;
-  font-size: 1.8rem;
+  font-size: calc(var(--flap) * 0.76);
+  font-weight: 700;
+  line-height: calc(var(--flap) * 1.06);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--clock-ink);
 }
-.desk-clock .flap-top,
-.desk-clock .flap-bottom,
-.desk-clock .flap-flip-front,
-.desk-clock .flap-flip-back {
-  border-color: color-mix(in srgb, var(--color-ink) 60%, var(--color-card));
+.desk-clock :is(.flap-top, .flap-bottom, .flap-flip-front, .flap-flip-back) {
+  border: 0;
+  border-radius: 0.35rem 0.35rem 0 0;
 }
-.clock-colon {
-  padding: 0 0.1rem;
-  font-size: 1.9rem;
-  font-weight: 800;
-  line-height: 1;
-  animation: clock-blink 1s steps(2) infinite;
+.desk-clock :is(.flap-bottom, .flap-flip-back) {
+  border-radius: 0 0 0.35rem 0.35rem;
 }
-@keyframes clock-blink {
-  to {
-    opacity: 0.3;
-  }
+/* the seam, and the top half a shade darker than the one catching the light */
+.desk-clock :is(.flap-top, .flap-flip-front) {
+  background: color-mix(in srgb, var(--card) 88%, var(--clock-bg));
+  box-shadow: inset 0 -1.5px 0 var(--clock-bg); /* taste-skill-ignore: the seam of a split flap */
+}
+.desk-clock .flap.is-flipping .flap-flip {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6);
 }
 .clock-label {
-  margin-top: 0.65rem;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.45rem;
+  padding-inline: 0.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: color-mix(in srgb, var(--clock-ink) 78%, transparent);
 }
 .clock-vs {
+  padding-inline: 0.15rem;
   font-size: 1.0625rem;
   color: var(--color-marker);
 }
@@ -662,11 +707,7 @@
     right: -0.75rem;
   }
   .desk-clock {
-    --flap: 1.7rem;
     grid-column: 1 / 13;
-  }
-  .desk-clock .flap {
-    font-size: 1.5rem;
   }
   .desk-props {
     display: none;
@@ -720,7 +761,6 @@
   .item-art .glass {
     transition: none;
   }
-  .clock-colon,
   .prop-mug .steam,
   .desk-item.is-hover .dot,
   .desk-item.is-hover .cloud,

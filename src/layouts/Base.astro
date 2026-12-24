@@ -24,8 +24,8 @@ interface Props {
 }
 
 const {
-  title = `${profile.name}: ${profile.title}`,
-  description = 'Full-stack engineer in Bangkok with five years of web and mobile products for banks, clinics, and NGOs. React, React Native, Node.js, PostgreSQL, and AWS.',
+  title = `${profile.name} | ${profile.title} in Bangkok, Thailand`,
+  description = 'Min Khant Ko is a full-stack software engineer in Bangkok, Thailand, with five years of web and mobile products for banks, clinics, and NGOs. React, React Native, Node.js, PostgreSQL, and AWS.',
   image = '/og-image.jpg',
   type = 'website',
   schema,
@@ -44,14 +44,19 @@ const fontFaces =
 
 // No email or phone here: this block is plain text to every scraper. No
 // alumniOf either: the degree was not completed (see education in resume.ts).
+const home = new URL('/', Astro.site).toString();
 const jsonLd = schema ?? {
   '@context': 'https://schema.org',
-  '@type': 'ProfilePage',
-  mainEntity: {
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${home}#website`, url: home, name: profile.name, inLanguage: 'en', publisher: { '@id': `${home}#person` } },
+    { '@type': 'ProfilePage', '@id': `${home}#profile`, url: home, name: title, isPartOf: { '@id': `${home}#website` }, mainEntity: { '@id': `${home}#person` } },
+    {
     '@type': 'Person',
+    '@id': `${home}#person`,
     name: profile.name,
     jobTitle: profile.title,
-    url: Astro.site?.toString(),
+    description,
+    url: home,
     address: { '@type': 'PostalAddress', addressLocality: 'Bangkok', addressCountry: 'TH' },
     worksFor: [
       { '@type': 'Organization', name: 'Partipost', url: 'https://www.partipost.com/' },
@@ -60,7 +65,8 @@ const jsonLd = schema ?? {
     knowsLanguage: ['en', 'my'],
     sameAs: [profile.github, profile.linkedin],
     knowsAbout: ['React', 'React Native', 'Node.js', 'TypeScript', 'Python', 'PostgreSQL', 'MongoDB', 'AWS', 'Docker', 'Cloud architecture'],
-  },
+    },
+  ],
 };
 // "<" escaped so no string in the data can close the script element
 const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');

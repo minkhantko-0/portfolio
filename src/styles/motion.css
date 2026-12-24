@@ -148,3 +148,89 @@
   color: var(--color-ink);
 }
 
+/* the ink is placed from its nearest positioned ancestor. Without this that is
+   the page, and a section opening above leaves the underline behind */
+:has(> [data-annotate]) {
+  position: relative;
+}
+
+/* the highlighter goes under the whole line, the full stop after it included */
+.hero-tagline .rough-annotation {
+  z-index: -1;
+}
+
+/* ---------- small icons on controls (Icon.astro) ---------- */
+.icon {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a:hover > .dock-plane {
+    animation: take-off 620ms var(--ease-in-out);
+  }
+}
+@keyframes take-off {
+  45% {
+    translate: 1.6rem -1.4rem;
+    opacity: 0;
+  }
+  46% {
+    translate: -1.4rem 1.2rem;
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+
+/* ---------- the paper plane that flies down the page (skyplane.ts) ----------
+   behind everything in main, in the margins and the gaps between sections */
+#content {
+  position: relative;
+  isolation: isolate;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  pointer-events: none;
+}
+.sky-trail {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 9;
+  opacity: 0.6;
+}
+.sky-plane {
+  fill: color-mix(in srgb, var(--color-accent) 30%, var(--color-card));
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+[data-motion='off'] .sky {
+  display: none;
+}
+[data-motion='off'] .hero-status-dot::after,
+[data-motion='off'] .prop-mug .steam {
+  animation: none;
+}
+
+/* ---------- day and night: the new theme opens from the button (Nav.astro) ---------- */
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

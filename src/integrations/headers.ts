@@ -48,6 +48,9 @@ export default function headers(): AstroIntegration {
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+https://minkhantko.pages.dev/*
+  X-Robots-Tag: noindex
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 `

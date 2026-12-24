@@ -2,6 +2,9 @@ import type { RoughAnnotationType } from 'rough-notation/lib/model';
 import { initTilt } from './tilt';
 import { initTown } from './town';
 import { initDesk } from './desk';
+import { initMagnets } from './magnet';
+import { initMotionToggle } from './motion';
+import { initSkyplane } from './skyplane';
 import type { Flight } from '../globe/flight';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -167,23 +170,16 @@ async function initMotion() {
     });
   });
 
-  // ---------- the paper plane lands as the envelope ----------
-  const morphSvg = document.getElementById('contact-plane');
-  if (morphSvg) {
-    const { MorphSVGPlugin } = await import('gsap/MorphSVGPlugin');
-    gsap.registerPlugin(MorphSVGPlugin);
-    const body = morphSvg.querySelector('#morph-body')!;
-    const fold = morphSvg.querySelector('#morph-fold')!;
-    const envelope = { body: body.getAttribute('d')!, fold: fold.getAttribute('d')! };
-    // start as the plane, off to the left; fly in, land, then unfold into the letter
-    gsap.set(body, { morphSVG: morphSvg.dataset.plane });
-    gsap.set(fold, { morphSVG: morphSvg.dataset.planeFold });
-    gsap.set(morphSvg, { x: -180, y: 70, rotation: -14, opacity: 0 });
-    gsap
-      .timeline({ scrollTrigger: { trigger: '#contact', start: 'top 85%', once: true } })
-      .to(morphSvg, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 1.2, ease: 'power2.out' })
-      .to(body, { morphSVG: envelope.body, duration: 1, ease: 'power2.inOut' }, '+=0.25')
-      .to(fold, { morphSVG: envelope.fold, duration: 1, ease: 'power2.inOut' }, '<');
+  // ---------- the postmark comes down on the postcard ----------
+  {
+    const mark = document.querySelector<SVGElement>('[data-postmark]');
+    if (mark) {
+      const card = mark.closest('[data-postcard]');
+      gsap
+        .timeline({ scrollTrigger: { trigger: mark, start: 'top 80%', once: true } })
+        .from(mark, { scale: 2, rotation: 14, autoAlpha: 0, duration: 0.32, ease: 'power3.in', delay: 0.35 })
+        .fromTo(card, { y: 0 }, { y: 4, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.out', clearProps: 'transform' });
+    }
   }
 
   // ---------- hand-drawn arrows: draw their strokes on entering the viewport ----------
@@ -286,7 +282,7 @@ if (route) {
     route.scrollIntoView({ behavior: 'instant', block: 'center' });
     route.querySelector<HTMLElement>('[data-route-toggle]')?.focus({ preventScroll: true });
   });
-  document.querySelectorAll('.job details, .chapter details').forEach((d) => d.addEventListener('toggle', remeasure));
+  document.querySelectorAll('.chapter details').forEach((d) => d.addEventListener('toggle', remeasure));
 }
 
 // ---------- the 3D globe: on the visitor's first move, or well after load if they never move ----------
@@ -324,7 +320,7 @@ if (route) {
       soon();
     };
     signs.forEach((ev) => addEventListener(ev, onSign, { passive: true, once: false }));
-    setTimeout(onSign, 8000);
+    setTimeout(onSign, 4000);
   }
 }
 
@@ -336,6 +332,50 @@ initTown();
 
 // ---------- things that lean toward the hand ----------
 initTilt();
+initMagnets();
+
+// ---------- the paper plane that flies down the page, and the button that stops it ----------
+initMotionToggle();
+if (!prefersReducedMotion) initSkyplane();
+
+// ---------- the jobs: a row grows open, and a link to a job opens it ----------
+{
+  // a row takes 360ms to grow (experience.css); measure again after that, and
+  // later still when a link is scrolling there, since a refresh stops the scroll
+  let grown = 420;
+  let timer: ReturnType<typeof setTimeout>;
+  document.querySelectorAll('.job details').forEach((d) =>
+    d.addEventListener('toggle', () => {
+      remeasure();
+      clearTimeout(timer);
+      timer = setTimeout(remeasure, grown);
+      grown = 420;
+    })
+  );
+  const openJob = (hash: string) => {
+    if (!hash.startsWith('#job-')) return;
+    const job = document.getElementById(hash.slice(1));
+    const details = job?.querySelector('details');
+    if (!job || !details) return;
+    if (!details.open) grown = 1800;
+    details.open = true;
+    scrollSoon(job, 'start');
+  };
+  openJob(location.hash);
+  addEventListener('hashchange', () => openJob(location.hash));
+  // pressing the same link twice changes no hash
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#job-"]').forEach((a) => a.addEventListener('click', () => openJob(a.hash)));
+}
+
+// ---------- the two greetings: a press says something else ----------
+document.querySelectorAll<HTMLButtonElement>('[data-bubble]').forEach((b) =>
+  b.addEventListener('click', () => {
+    b.querySelectorAll<HTMLElement>('[data-say]').forEach((p) => (p.hidden = !p.hidden));
+    b.classList.remove('is-said');
+    void b.offsetWidth; // so the pop plays again
+    b.classList.add('is-said');
+  })
+);
 
 // ---------- the About statement inks in as it is read ----------
 // Each word watches its own position (CSS scroll timelines); readable before it

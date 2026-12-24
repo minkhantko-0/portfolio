@@ -19,7 +19,7 @@ const rotations = ['-1.4deg', '1deg', '-0.8deg', '1.3deg', '-1.1deg', '0.9deg'];
 /** one split flap (markup mirrored in scripts/flap.ts) */
 const flap = (ch: string) =>
   `<span class="flap" data-char="${ch}"><span class="flap-top">${ch}</span><span class="flap-bottom">${ch}</span><span class="flap-flip"><span class="flap-flip-front">${ch}</span><span class="flap-flip-back">${ch}</span></span></span>`;
-const pair = flap('-') + flap('-');
+const pair = flap('--');
 
 /** the drawing each paper sits on, 300×100 */
 const art: Record<string, string> = {
@@ -118,13 +118,11 @@ const art: Record<string, string> = {
     <!-- the clock: Bangkok, to the second (desk.ts) -->
     <div class="desk-clock" data-desk-clock data-cast>
       <div class="clock-body" aria-hidden="true">
-        <span class="clock-group" set:html={pair} />
-        <span class="clock-colon">:</span>
-        <span class="clock-group" set:html={pair} />
-        <span class="clock-colon">:</span>
-        <span class="clock-group" set:html={pair} />
+        <span class="clock-card" set:html={pair} />
+        <span class="clock-card" set:html={pair} />
+        <span class="clock-card" set:html={pair} />
       </div>
-      <p class="clock-label"><span class="sr-only" data-clock-sr></span>Bangkok · local time</p>
+      <p class="clock-label"><span class="sr-only" data-clock-sr></span><span>Bangkok</span><span class="data">UTC+7</span></p>
       <p class="clock-vs hand" data-clock-vs></p>
     </div>
 

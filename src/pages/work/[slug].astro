@@ -19,7 +19,7 @@ const { entry, prev, next } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
 
-const url = new URL(`/work/${entry.id}`, Astro.site).toString();
+const url = new URL(`/work/${entry.id}/`, Astro.site).toString();
 const image = `/og/${entry.id}.jpg`;
 const schema = {
   '@context': 'https://schema.org',
@@ -30,7 +30,7 @@ const schema = {
       description: data.description,
       image: new URL(image, Astro.site).toString(),
       mainEntityOfPage: url,
-      author: { '@type': 'Person', name: profile.name, url: Astro.site?.toString() },
+      author: { '@type': 'Person', '@id': new URL('/#person', Astro.site).toString(), name: profile.name, jobTitle: profile.title, url: Astro.site?.toString() },
     },
     {
       '@type': 'BreadcrumbList',
@@ -66,7 +66,7 @@ const sheets = data.layers.map((layer, n) => {
 const height = y;
 ---
 
-<Base title={`${data.title} case study: ${profile.name}`} description={data.description} image={image} type="article" schema={schema}>
+<Base title={`${data.pageTitle ?? `${data.title} case study`} | ${profile.name}`} description={data.description} image={image} type="article" schema={schema}>
   <main id="content" tabindex="-1" class="case mx-auto max-w-5xl px-6 pb-8 pt-8 lg:pt-12">
     <p><a href="/#work" class="case-back"><span aria-hidden="true">←</span> All selected work</a></p>
 
@@ -136,8 +136,8 @@ const height = y;
     )}
 
     <nav class="case-nav" aria-label="Case studies">
-      {prev && <a href={`/work/${prev.id}`} rel="prev"><span aria-hidden="true">←</span> {prev.data.title}</a>}
-      {next && <a href={`/work/${next.id}`} rel="next" class="case-next">{next.data.title} <span aria-hidden="true">→</span></a>}
+      {prev && <a href={`/work/${prev.id}/`} rel="prev"><span aria-hidden="true">←</span> {prev.data.title}</a>}
+      {next && <a href={`/work/${next.id}/`} rel="next" class="case-next">{next.data.title} <span aria-hidden="true">→</span></a>}
     </nav>
   </main>
 </Base>

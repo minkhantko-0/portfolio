@@ -7,6 +7,7 @@ import { skills, projects } from '../data/resume';
 import { buildings } from '../data/town';
 import SectionHeading from './SectionHeading.astro';
 
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const provedBy = (name: string, tech: string[]) => {
   const found = projects.flatMap((p) => {
     const building = buildings.find((b) => b.project === p.name);
@@ -30,6 +31,7 @@ const provedBy = (name: string, tech: string[]) => {
               <li>
                 <p class="skill-name">{s.name}</p>
                 <p class="skill-proof">
+                  {s.jobs?.map((company) => <a href={`#job-${slug(company)}`} class="text-link">{company}</a>)}
                   {provedBy(s.name, s.tech).map((b) => (
                     <a href="#projects" class="text-link" data-town-gate={b.key}>{b.label}</a>
                   ))}

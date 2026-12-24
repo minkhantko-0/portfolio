@@ -1,14 +1,17 @@
 /**
- * The flight, for visitors who press "Fly the route" (Experience.astro): the paper plane flies the route on the globe as the chapters
- * scroll past it. One GSAP timeline, scrubbed by the chapters' scroll
+ * The paper plane on the globe. In the hero it tours the route by itself, leg
+ * after leg, the globe turning under it; a hand on the globe (or focus, or the
+ * pause button) stops it, and it carries on a moment after.
+ *
+ * For visitors who press "Fly the route" (Experience.astro) the scroll flies it
+ * instead, as the chapters pass. One GSAP timeline, scrubbed by the chapters' scroll
  * position, owns everything: the globe turns to follow the plane, the leg's
  * dashed trail draws in behind it, the chapter it lands at is lit, the count
  * under the globe reads "3 of 7". Native scroll; the scrollbar tells the
  * truth; nothing is captured.
  *
- * Only where the globe is held beside the chapters (wide screens). Phones,
- * reduced motion and no-JS show the rest: the whole route drawn, the plane
- * at home.
+ * The scrubbed flight runs only where the globe is held beside the chapters
+ * (wide screens). Paused, the whole route is drawn and the plane is at home.
  */
 import {
   BufferGeometry,
@@ -29,6 +32,7 @@ import type { ScrollTrigger as ST } from 'gsap/ScrollTrigger';
 import type { GlobeHandle } from './scene';
 import { route } from '../data/route';
 import { palettes, currentTheme } from './palette';
+import { motionOn } from '../scripts/motion';
 
 const SEGMENTS = 72;
 
@@ -120,13 +124,14 @@ export function createFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigge
     rig.add(line);
     trails.push({ line, total: ground.length });
   }
-  const { plane, paper, ink } = paperPlane(R * 0.1);
+  const { plane, paper, ink } = paperPlane(R * 0.17);
   rig.add(plane);
   const dye = () => {
     const p = palettes[currentTheme()];
-    dashes.color.set(p.inkSoft);
-    paper.color.set(p.sea);
-    ink.color.set(p.ink);
+    dashes.color.set(p.accent);
+    // solid ink with pale folds, so it stands out from the drawn countries
+    paper.color.set(p.ink);
+    ink.color.set(p.sea);
     globe.invalidate();
   };
   dye();
@@ -188,10 +193,83 @@ export function createFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigge
     globe.invalidate();
   };
 
+  // ---------- the tour: the plane flies the route by itself in the hero ----------
+  const root = document.getElementById('globe');
+  let tour: ReturnType<typeof gsap.timeline> | undefined;
+  let resume: ReturnType<typeof setTimeout> | undefined;
+  let held = false;
+  let onScreen = true;
+  const mayTour = () => !mm && !held && onScreen && motionOn();
+  const flyLeg = (leg: number, t: number) => {
+    trails.forEach(({ line, total }, k) => line.geometry.setDrawRange(0, k < leg ? total : k === leg ? Math.round(t * total) : 0));
+    placePlane(leg, t, false);
+    const at = lonLatOf(plane.position);
+    // follow it round, but keep the globe closer to upright than the plane goes
+    globe.lookAt(at.lon, at.lat * 0.6, 0);
+  };
+  const makeTour = () => {
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 1 });
+    paths.forEach((pts, leg) => {
+      const at = { t: 0 };
+      const seconds = 2.2 + pts[0].angleTo(pts[SEGMENTS]) * 1.9;
+      tl.fromTo(at, { t: 0 }, { t: 1, duration: seconds, ease: 'sine.inOut', immediateRender: false, onUpdate: () => flyLeg(leg, at.t) }, '+=0.7');
+    });
+    return tl;
+  };
+  function planTour(wait: number) {
+    clearTimeout(resume);
+    globe.allowIdle(false);
+    if (!mayTour()) return;
+    resume = setTimeout(() => {
+      if (!mayTour()) return;
+      rollTarget = 0;
+      if (tour) tour.play();
+      else tour = makeTour();
+    }, wait);
+  }
+  function holdTour() {
+    clearTimeout(resume);
+    tour?.pause();
+  }
+  /** the tour is over: the plane belongs to the scroll, or goes home */
+  function endTour() {
+    clearTimeout(resume);
+    tour?.kill();
+    tour = undefined;
+  }
+  if (root) {
+    const hold = () => {
+      held = true;
+      holdTour();
+    };
+    const release = (wait: number) => () => {
+      held = root.matches(':focus-within');
+      planTour(wait);
+    };
+    root.addEventListener('pointerenter', hold);
+    root.addEventListener('pointerdown', hold);
+    root.addEventListener('focusin', hold);
+    root.addEventListener('pointerleave', release(1800));
+    root.addEventListener('focusout', () => setTimeout(release(1800)));
+    new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      if (onScreen) planTour(300);
+      else holdTour();
+    }).observe(root);
+  }
+  addEventListener('motion:change', () => {
+    if (motionOn()) planTour(200);
+    else {
+      endTour();
+      if (!mm) rest();
+    }
+  });
+
   // ---------- scrub, only where the globe is held ----------
   let mm: ReturnType<typeof gsap.matchMedia> | undefined;
   const start = () => {
     if (mm) return;
+    endTour();
     mm = gsap.matchMedia();
     mm.add('(min-width: 1024px)', () => {
       journey?.classList.add('flight-live');
@@ -227,8 +305,9 @@ export function createFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigge
     mm = undefined;
     const home = route.find((s) => s.home);
     if (home) globe.lookAt(home.lon, home.lat, 0);
-    globe.allowIdle(true);
+    planTour(1500);
   };
   rest();
+  planTour(1200);
   return { start, stop };
 }
