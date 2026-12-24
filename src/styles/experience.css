@@ -119,7 +119,7 @@ details[open] > summary > .job-mark::after {
   }
 }
 
-/* ---------- the route: folded until asked for ---------- */
+/* ---------- the route: open, and can be folded away ---------- */
 .route {
   margin-top: 2.5rem;
   scroll-margin-top: calc(var(--nav-h) + 1rem);
@@ -199,15 +199,15 @@ html:not(.js) .route-close,
     padding-block: 1.5rem;
     max-width: 44rem;
   }
-  .route.is-open .journey {
+  .js .route.is-open .journey {
     display: grid;
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     column-gap: 3.5rem;
   }
-  .route.is-open .journey-globe {
+  .js .route.is-open .journey-globe {
     display: block;
   }
-  .route.is-open .route-close {
+  .js .route.is-open .route-close {
     justify-self: start;
   }
   /* held beside the stops, in the screen that is left under the header */
@@ -222,7 +222,7 @@ html:not(.js) .route-close,
   .journey-stage .globe {
     width: min(100%, 40rem, calc(100svh - var(--nav-h) - 7rem));
   }
-  .route.is-open .chapter {
+  .js .route.is-open .chapter {
     display: flex;
     flex-direction: column;
     justify-content: center;

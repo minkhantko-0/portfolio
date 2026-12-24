@@ -1,21 +1,31 @@
 export const profile = {
   name: "Min Khant Ko",
   title: "Full-Stack Software Engineer",
-  /** how he works, for the About notebook; each line restates a job or highlight below */
-  working: [
-    "Scope first: goals become a technical roadmap.",
-    "Back-end and front-end, through to deployment.",
-    "Small teams, with code reviews and mentoring.",
-  ],
+  /** the About notebook: what he does, what he is doing now, and how a project goes */
+  about: {
+    statement: "I build the whole product: the app people use, the API behind it, and the cloud it runs on.",
+    now: "Right now I’m a Product Engineer at Partipost in Singapore, and I help businesses and NGOs through Voix Advisory in Prague. I work remotely from Bangkok.",
+    steps: [
+      { icon: "map", title: "Scope", text: "We turn your goals into a technical roadmap." },
+      { icon: "code", title: "Build", text: "Front-end, back-end, and AI where it helps, with code reviews along the way." },
+      { icon: "plane", title: "Ship", text: "I deploy it, watch how it runs, and keep maintaining it." },
+    ] as const,
+  },
   availability: "Available for consulting, and open to the right full-time role.",
-  summary:
-    "I build and ship web and mobile products end to end: React and React Native up front, Node.js and Python behind the scenes, AWS and multi-cloud underneath. Five years across fintech, healthcare, SaaS, and e-commerce, working with multiple NGOs and non-profit healthcare organizations along the way. I lead small teams, integrate AI services, and deliver production-ready products under tight deadlines. I’m based in Bangkok and work remotely.",
   email: "th.minkhantko@gmail.com",
   phone: "+66951045725",
   linkedin: "https://www.linkedin.com/in/min-khant-ko-b846b0247/",
   github: "https://github.com/minkhantko-0",
   cvFile: "/minkhantko_cv_fullstack_engineer.pdf",
 };
+
+/** a new message in Gmail, addressed and with a subject */
+export const writeUrl = `https://mail.google.com/mail/?${new URLSearchParams({
+  view: "cm",
+  fs: "1",
+  to: profile.email,
+  su: "Work inquiry from minkhantko.com",
+})}`.replaceAll("+", "%20");
 
 /** each highlight is an object on the desk (Desk.astro): the drawing it
  *  sits on, and, where one fits, the project it points to in the town */

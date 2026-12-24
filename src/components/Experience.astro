@@ -1,9 +1,9 @@
 ---
 /**
  * Experience, newest first: one row per job, each opening to its details.
- * Under the list, the same years as a flight: "Fly the route" unfolds the
- * seven stops with the globe held beside them (animations.ts moves it here,
- * globe/flight.ts flies the plane). On a phone the stops are headings that
+ * Under the list, the same years as a flight: seven stops with the globe
+ * held beside them (animations.ts moves it here as the reader arrives,
+ * globe/flight.ts flies the plane). The button folds it away. On a phone the stops are headings that
  * open on a tap. Without JS the route is simply there, open, with no globe.
  */
 import { experience } from '../data/resume';
@@ -58,13 +58,13 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     }
   </ol>
 
-  <div class="route" data-route>
+  <div class="route is-open" data-route>
     <div class="route-head">
       <div>
         <h3 class="display text-2xl font-bold">Seven countries, one route</h3>
         <p class="mt-1 text-ink-soft">The same years by place, from Yangon around the world to Bangkok.</p>
       </div>
-      <button type="button" class="button-secondary route-toggle" data-route-toggle aria-expanded="false" aria-controls="journey">
+      <button type="button" class="button-secondary route-toggle" data-route-toggle aria-expanded="true" aria-controls="journey">
         <span class="when-closed"><span class="on-wide">Fly the route</span><span class="on-narrow">See the {stopCount} stops</span></span>
         <span class="when-open">Close the route</span>
       </button>

@@ -5,7 +5,7 @@
  * ruled lines on the right. Copying the email sends a paper plane off
  * (contact.ts); the postmark comes down when the card arrives (animations.ts).
  */
-import { profile } from '../data/resume';
+import { profile, writeUrl } from '../data/resume';
 import Icon from './Icon.astro';
 
 const lines = [
@@ -27,11 +27,11 @@ const lines = [
         </p>
 
         <div class="mailbar">
-          <a href={`mailto:${profile.email}`} class="mailbar-address" data-email-link data-email-text>{profile.email}</a>
+          <a href={writeUrl} target="_blank" rel="noopener noreferrer" class="mailbar-address" data-email-link data-email-text>{profile.email}</a>
           <button type="button" class="mailbar-copy" data-copy-email>
             <Icon name="copy" class="when-idle" /><Icon name="check" class="when-done" /><span>Copy</span>
           </button>
-          <a href={`mailto:${profile.email}`} class="mailbar-send" data-magnet>Write <Icon name="plane" class="dock-plane" /></a>
+          <a href={writeUrl} target="_blank" rel="noopener noreferrer" class="mailbar-send" data-magnet>Write<span class="sr-only"> an email in Gmail</span> <Icon name="plane" class="dock-plane" /></a>
         </div>
         <!-- contact.ts writes here on a press, which is what announces it -->
         <p class="contact-status" role="status" data-copy-status></p>

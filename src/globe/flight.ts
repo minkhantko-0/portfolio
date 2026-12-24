@@ -3,8 +3,8 @@
  * after leg, the globe turning under it; a hand on the globe (or focus, or the
  * pause button) stops it, and it carries on a moment after.
  *
- * For visitors who press "Fly the route" (Experience.astro) the scroll flies it
- * instead, as the chapters pass. One GSAP timeline, scrubbed by the chapters' scroll
+ * Beside the open route (Experience.astro) the scroll flies it instead, as the
+ * chapters pass. One GSAP timeline, scrubbed by the chapters' scroll
  * position, owns everything: the globe turns to follow the plane, the leg's
  * dashed trail draws in behind it, the chapter it lands at is lit, the count
  * under the globe reads "3 of 7". Native scroll; the scrollbar tells the
@@ -28,7 +28,6 @@ import {
   Vector3,
 } from 'three';
 import type { gsap as Gsap } from 'gsap';
-import type { ScrollTrigger as ST } from 'gsap/ScrollTrigger';
 import type { GlobeHandle } from './scene';
 import { route } from '../data/route';
 import { palettes, currentTheme } from './palette';
@@ -90,13 +89,14 @@ function lonLatOf(v: Vector3) {
 }
 
 export interface Flight {
-  /** the route is open and the globe is beside it: fly with the scroll */
+  /** the globe is beside the open route: fly with the scroll. Never a
+   *  ScrollTrigger.refresh() here: this runs mid-scroll and would stop it */
   start(): void;
-  /** the route is closed: every leg drawn, the plane at home */
+  /** the globe is back in the hero: the plane tours by itself */
   stop(): void;
 }
 
-export function createFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigger: typeof ST): Flight | undefined {
+export function createFlight(globe: GlobeHandle, gsap: typeof Gsap): Flight | undefined {
   const chapters = Array.from(document.querySelectorAll<HTMLElement>('.chapter'));
   const list = document.querySelector<HTMLElement>('.chapters');
   const count = document.querySelector<HTMLElement>('[data-count-current]');
@@ -298,7 +298,6 @@ export function createFlight(globe: GlobeHandle, gsap: typeof Gsap, ScrollTrigge
         rest();
       };
     });
-    ScrollTrigger.refresh();
   };
   const stop = () => {
     mm?.revert();

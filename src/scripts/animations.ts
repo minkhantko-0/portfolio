@@ -202,11 +202,13 @@ const motionReady = prefersReducedMotion
       // GSAP's chunk did not arrive: the page simply stands still
     });
 
-// ---------- the route: closed until asked for; the one globe moves in beside it ----------
+// ---------- the route: open; the one globe moves in beside it as the reader arrives ----------
 let flight: Flight | undefined;
 const route = document.querySelector<HTMLElement>('[data-route]');
 const wide = matchMedia('(min-width: 1024px)');
 const smooth: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+/** the stops are on screen, or about to be */
+let nearRoute = false;
 const isRouteOpen = () => !!route?.classList.contains('is-open');
 const stops = Array.from(document.querySelectorAll<HTMLDetailsElement>('.chapter details'));
 /** heights changed: every scroll trigger below is stale */
@@ -217,13 +219,13 @@ const remeasure = () => void motionLoaded.then(({ ScrollTrigger }) => ScrollTrig
 const scrollSoon = (el: HTMLElement, block: ScrollLogicalPosition) =>
   setTimeout(() => el.scrollIntoView({ behavior: smooth, block }), 150);
 
-/** the globe sits in the hero, or beside the open route on a wide screen */
+/** the globe sits in the hero, or beside the open route while the reader is there on a wide screen */
 const placeGlobe = () => {
   const globe = document.getElementById('globe');
   const home = document.querySelector<HTMLElement>('[data-globe-home]');
   const slot = document.querySelector<HTMLElement>('[data-globe-slot]');
   if (!globe || !home || !slot) return;
-  const to = isRouteOpen() && wide.matches ? slot : home;
+  const to = isRouteOpen() && nearRoute && wide.matches ? slot : home;
   if (globe.parentElement === to) return;
   home.querySelector('.globe-copy')?.remove();
   if (to === slot) {
@@ -237,6 +239,12 @@ const placeGlobe = () => {
     home.append(copy);
   }
   to.prepend(globe);
+  flyHere();
+};
+/** beside the route the scroll flies the plane; in the hero it tours by itself */
+const flyHere = () => {
+  if (document.getElementById('globe')?.closest('[data-globe-slot]')) flight?.start();
+  else flight?.stop();
 };
 
 const setRoute = (open: boolean) => {
@@ -245,8 +253,6 @@ const setRoute = (open: boolean) => {
   const toggle = route.querySelector<HTMLButtonElement>('[data-route-toggle]');
   toggle?.setAttribute('aria-expanded', String(open));
   placeGlobe();
-  if (open) flight?.start();
-  else flight?.stop();
   remeasure();
 };
 
@@ -266,6 +272,16 @@ if (route) {
     placeGlobe();
   };
   layStops();
+  // the hero and the stops are screens apart, so nobody sees the globe move
+  const journey = route.querySelector('.journey');
+  if (journey && 'IntersectionObserver' in window)
+    new IntersectionObserver(
+      ([e]) => {
+        nearRoute = e.isIntersecting;
+        placeGlobe();
+      },
+      { rootMargin: '25% 0px' }
+    ).observe(journey);
   wide.addEventListener('change', layStops);
   stops.forEach((d) =>
     d.querySelector('summary')?.addEventListener('click', (e) => {
@@ -305,9 +321,9 @@ if (route) {
           window.__globe = globe;
           root.dispatchEvent(new CustomEvent('globe:live'));
           // the flight needs both the globe and the scroll engine
-          const [{ gsap, ScrollTrigger }, { createFlight }] = await Promise.all([motionLoaded, import('../globe/flight')]);
-          flight = createFlight(globe, gsap, ScrollTrigger);
-          if (isRouteOpen()) flight?.start();
+          const [{ gsap }, { createFlight }] = await Promise.all([motionLoaded, import('../globe/flight')]);
+          flight = createFlight(globe, gsap);
+          if (root.closest('[data-globe-slot]')) flight?.start();
         })
         .catch(() => {
           // no WebGL, or the texture failed: the drawing stays
