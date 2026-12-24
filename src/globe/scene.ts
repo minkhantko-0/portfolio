@@ -49,6 +49,9 @@ export interface GlobeHandle {
   /** the group the flight (plane, trail) attaches to: the sphere's own frame */
   readonly surface: Group;
   readonly radius: number;
+  /** something flying over the names: a name it crosses fades. `at` is in the
+   *  sphere's own frame and read every frame, `reach` is in the same units */
+  clearNamesFor(at: Vector3, reach: number): void;
   /** ask for frames: anything that changed the scene calls this */
   invalidate(): void;
   /** the flight owns the orientation while flying; idle drift only when it says so */
@@ -60,6 +63,8 @@ export interface GlobeHandle {
 
 
 const d2r = MathUtils.degToRad;
+/** the canvas reaches past the globe's box, so a plane at the edge is not cut off */
+const ROOM = 1.24;
 
 /** lon/lat to a point on a sphere of radius r, in the frame the texture is wrapped in */
 export function toPoint(lon: number, lat: number, r: number, out = new Vector3()) {
@@ -120,10 +125,10 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
   const renderer = new WebGLRenderer({ alpha: true, antialias: !phone, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 2));
   const canvas = renderer.domElement;
-  canvas.style.cssText = 'display:block;width:100%;height:100%;opacity:0;transition:opacity 600ms ease';
+  canvas.style.cssText = `display:block;position:absolute;inset:${(1 - ROOM) * 50}%;width:${ROOM * 100}%;height:${ROOM * 100}%;max-width:none;opacity:0;transition:opacity 600ms ease`;
   mount.appendChild(canvas);
 
-  const camera = new OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, 1, 4000);
+  const camera = new OrthographicCamera((-size / 2) * ROOM, (size / 2) * ROOM, (size / 2) * ROOM, (-size / 2) * ROOM, 1, 4000);
   camera.position.set(0, 0, 2000);
   camera.lookAt(0, 0, 0);
   const scene = new Scene();
@@ -213,15 +218,31 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
   const hoverTarget = new Vector2();
 
   // ---------- DOM pins follow the surface ----------
-  const pinEls = new Map<string, { li: HTMLElement; button: HTMLElement }>();
+  interface PinEl {
+    li: HTMLElement;
+    button: HTMLElement;
+    label: HTMLElement | null;
+    /** the name's box from the pin's centre, measured when first shown */
+    box?: { l: number; t: number; r: number; b: number };
+  }
+  const pinEls = new Map<string, PinEl>();
+  let flyer: { at: Vector3; reach: number } | undefined;
+  const flyerAt = new Vector3();
   root.querySelectorAll<HTMLElement>('.globe-pins li[data-pin]').forEach((li) => {
     const button = li.querySelector<HTMLElement>('button.pin')!;
-    pinEls.set(li.dataset.pin!, { li, button });
+    pinEls.set(li.dataset.pin!, { li, button, label: li.querySelector<HTMLElement>('.pin-label') });
   });
   const world = new Vector3();
   const normal = new Vector3();
   const placePins = () => {
     const box = root.clientWidth;
+    let fx = 0;
+    let fy = 0;
+    if (flyer) {
+      surface.localToWorld(flyerAt.copy(flyer.at));
+      fx = (flyerAt.x / size + 0.5) * box;
+      fy = (0.5 - flyerAt.y / size) * box;
+    }
     for (const { stop, mesh } of pinMeshes) {
       const el = pinEls.get(stop.id);
       if (!el) continue;
@@ -238,6 +259,17 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
       el.li.style.top = `${y.toFixed(1)}px`;
       // labels fade out toward the rim rather than popping
       el.button.style.opacity = String(MathUtils.smoothstep(facing, 0.4, 0.58));
+      if (!flyer || !el.label) continue;
+      if (!el.box) {
+        const pin = el.button.getBoundingClientRect();
+        const name = el.label.getBoundingClientRect();
+        const cx = pin.left + pin.width / 2;
+        const cy = pin.top + pin.height / 2;
+        el.box = { l: name.left - cx, t: name.top - cy, r: name.right - cx, b: name.bottom - cy };
+      }
+      const { l, t, r, b } = el.box;
+      const away = Math.hypot(Math.max(x + l - fx, 0, fx - x - r), Math.max(y + t - fy, 0, fy - y - b));
+      el.label.classList.toggle('is-crossed', away < (flyer.reach / size) * box);
     }
   };
 
@@ -273,7 +305,8 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
 
   const resize = () => {
     const w = root.clientWidth;
-    renderer.setSize(w, w, false);
+    pinEls.forEach((el) => (el.box = undefined));
+    renderer.setSize(Math.round(w * ROOM), Math.round(w * ROOM), false);
     placePins();
     invalidate();
   };
@@ -469,6 +502,7 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
   const countryAt = (clientX: number, clientY: number): string | null => {
     const r = root.getBoundingClientRect();
     ndc.set(((clientX - r.left) / r.width) * 2 - 1, -(((clientY - r.top) / r.height) * 2 - 1));
+    ndc.divideScalar(ROOM);
     raycaster.setFromCamera(ndc, camera);
     const hit = raycaster.intersectObject(sphere, false)[0];
     if (!hit || !hit.uv) return null;
@@ -539,6 +573,9 @@ export async function mountGlobe(root: HTMLElement): Promise<GlobeHandle> {
     radius,
     invalidate,
     allowIdle,
+    clearNamesFor(at, reach) {
+      flyer = { at, reach };
+    },
     point: (lon, lat, lift = 1) => toPoint(lon, lat, radius * lift),
     dispose() {
       cancelAnimationFrame(raf);

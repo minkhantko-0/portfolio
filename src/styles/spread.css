@@ -39,12 +39,6 @@
   --globe-sea: #16232d;
   --globe-land: #263844;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .globe {
-    --globe-sea: #16232d;
-    --globe-land: #263844;
-  }
-}
 
 /* the globe answers the hand once the 3D scene is live; until then it is a drawing */
 .globe {
@@ -127,6 +121,12 @@
     0 0 3px var(--globe-sea),
     0 0 5px var(--globe-sea),
     0 0 8px var(--globe-sea);
+}
+.pin-label {
+  transition: opacity 200ms ease;
+}
+.pin-label.is-crossed {
+  opacity: 0.12;
 }
 .pin[data-home] .pin-label {
   font-weight: 700;

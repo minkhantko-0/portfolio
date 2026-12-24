@@ -44,7 +44,7 @@ export const route: Stop[] = [
       'Websites and web tooling for Sun Community Health, a national healthcare NGO.',
     ],
     links: [
-      { label: 'KBZ Wiki', href: 'https://kbzwiki.kbzbank.com/' },
+      { label: 'KBZ Bank', href: 'https://www.kbzbank.com/en/' },
       { label: 'MyanCare', href: 'https://myancare.org/' },
     ],
     note: 'where it started',
@@ -149,7 +149,7 @@ export const route: Stop[] = [
       'Working remotely for Partipost in Singapore and Voix Advisory in Prague.',
       'Earlier, from April to October 2024: a remote contract with TwoSteps.ai on the Benchmark clinical platform, its ELK observability stack, and infrastructure across AWS, Azure, GCP, and Cloudflare.',
     ],
-    links: [{ label: 'Benchmark', href: 'https://www.benchmarkps.org/' }],
+    links: [{ label: 'TwoSteps.ai', href: 'https://twosteps.ai/' }],
     note: 'home base',
     label: 'right',
   },
