@@ -1,0 +1,66 @@
+---
+import { profile } from '../data/resume';
+import { navLinks } from '../data/nav';
+const [first, ...rest] = profile.name.split(' ');
+const inWork = Astro.url.pathname.startsWith('/work');
+---
+
+<header class="site-nav">
+  <nav class="site-nav-in mx-auto max-w-6xl px-6" aria-label="Main">
+    <a href="/" class="nav-home" aria-label={`${profile.name}, home`}>{first}<span class="rest">&nbsp;{rest.join(' ')}</span></a>
+    {navLinks.map((l) => <a href={l.href} data-nav={l.href.split('#')[1]} aria-current={inWork && l.label === 'Work' ? 'true' : undefined}>{l.label}</a>)}
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Dark theme" aria-pressed="false">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800" /></svg>
+    </button>
+  </nav>
+</header>
+
+<script>
+  // ---------- theme: the visitor's choice, else the system's ----------
+  const root = document.documentElement;
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const apply = (theme: string) => {
+    root.dataset.theme = theme;
+    btn?.setAttribute('aria-pressed', String(theme === 'dark'));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0f161c' : '#f3efe4');
+    // canvases and drawn ink cannot follow custom properties by themselves
+    dispatchEvent(new CustomEvent('theme:change', { detail: theme }));
+  };
+  apply(root.dataset.theme || 'light');
+  btn?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // private mode: the choice lasts for this page
+    }
+    apply(next);
+  });
+  system.addEventListener('change', (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem('theme');
+    } catch {
+      // no storage: follow the system
+    }
+    if (!saved) apply(e.matches ? 'dark' : 'light');
+  });
+
+  // ---------- the section being read is the current link ----------
+  const links = new Map(Array.from(document.querySelectorAll<HTMLElement>('[data-nav]')).map((a) => [a.dataset.nav, a]));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+  if (sections.length) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const link = links.get((e.target as HTMLElement).dataset.section);
+          if (e.isIntersecting) link?.setAttribute('aria-current', 'true');
+          else link?.removeAttribute('aria-current');
+        }),
+      { rootMargin: '-45% 0px -54% 0px' }
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>

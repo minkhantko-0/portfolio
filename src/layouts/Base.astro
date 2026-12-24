@@ -1,96 +1,118 @@
 ---
 import '../styles/global.css';
 import { profile } from '../data/resume';
-// The @fontsource-variable packages have no per-subset CSS entrypoint (their
-// entrypoints split by *axis*), and importing the package root pulls in five
-// subsets per family: cyrillic, cyrillic-ext, vietnamese, latin-ext, latin.
-// Nothing on this page can match anything outside latin — the only non-ASCII
-// glyphs are the ↗ and → arrows, which no bundled subset covers anyway — so
-// the two faces are declared by hand against the latin files. That also gives
-// us a URL to preload, which the package CSS does not.
-import nunitoLatin from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
-import shantellLatin from '@fontsource-variable/shantell-sans/files/shantell-sans-latin-wght-normal.woff2?url';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+// Four variable faces, cut down to the characters and weights the site uses
+// (basic Latin plus a little punctuation and the arrows, where a face has them).
+// A character outside that set falls back to the system font: re-cut the files
+// from the @fontsource-variable packages if the copy ever needs one.
+import display from '../assets/fonts/fraunces.woff2?url';
+import sans from '../assets/fonts/hanken-grotesk.woff2?url';
+import mono from '../assets/fonts/jetbrains-mono.woff2?url';
+import hand from '../assets/fonts/shantell-sans.woff2?url';
 
 interface Props {
   title?: string;
   description?: string;
+  /** share image, a path in public/ (1200x630) */
+  image?: string;
+  type?: 'website' | 'article';
+  /** schema.org data for this page; the home page's ProfilePage by default */
+  schema?: Record<string, unknown>;
+  noindex?: boolean;
 }
 
 const {
-  title = 'Min Khant Ko — Software Engineer',
-  description = 'Software engineer with 5 years building web and mobile products end-to-end across fintech, healthcare, and SaaS. React, React Native, Node.js, Python, PostgreSQL, and AWS.',
+  title = `${profile.name}: ${profile.title}`,
+  description = 'Full-stack engineer in Bangkok with five years of web and mobile products for banks, clinics and NGOs. React, React Native, Node.js, PostgreSQL and AWS.',
+  image = '/og-image.jpg',
+  type = 'website',
+  schema,
+  noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
-const LATIN_RANGE =
-  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
-const fontFaces = `
-@font-face{font-family:'Nunito Variable';font-style:normal;font-display:swap;font-weight:200 1000;src:url(${nunitoLatin}) format('woff2-variations');unicode-range:${LATIN_RANGE}}
-@font-face{font-family:'Shantell Sans Variable';font-style:normal;font-display:swap;font-weight:300 800;src:url(${shantellLatin}) format('woff2-variations');unicode-range:${LATIN_RANGE}}
-`;
+const face = (family: string, url: string, weights: string) =>
+  `@font-face{font-family:'${family} Variable';font-style:normal;font-display:swap;font-weight:${weights};src:url(${url}) format('woff2')}`;
+const fontFaces =
+  face('Fraunces', display, '500 700') +
+  face('Hanken Grotesk', sans, '400 700') +
+  face('JetBrains Mono', mono, '400 600') +
+  face('Shantell Sans', hand, '400 700');
 
-const jsonLd = {
+// No email or phone here: this block is plain text to every scraper. No
+// alumniOf either: the degree was not completed (see education in resume.ts).
+const jsonLd = schema ?? {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: profile.name,
-  jobTitle: profile.title,
-  email: `mailto:${profile.email}`,
-  telephone: profile.phone,
-  url: Astro.site?.toString(),
-  sameAs: [profile.github, profile.linkedin],
-  knowsAbout: [
-    'React',
-    'React Native',
-    'Node.js',
-    'TypeScript',
-    'Python',
-    'FastAPI',
-    'LangChain',
-    'PostgreSQL',
-    'MongoDB',
-    'AWS',
-    'Docker',
-    'REST APIs',
-    'Cloud Architecture',
-  ],
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    jobTitle: profile.title,
+    url: Astro.site?.toString(),
+    address: { '@type': 'PostalAddress', addressLocality: 'Bangkok', addressCountry: 'TH' },
+    worksFor: [
+      { '@type': 'Organization', name: 'Partipost', url: 'https://www.partipost.com/' },
+      { '@type': 'Organization', name: 'Voix Advisory', url: 'https://www.voiximpact.com/' },
+    ],
+    knowsLanguage: ['en', 'my'],
+    sameAs: [profile.github, profile.linkedin],
+    knowsAbout: ['React', 'React Native', 'Node.js', 'TypeScript', 'Python', 'PostgreSQL', 'MongoDB', 'AWS', 'Docker', 'Cloud architecture'],
+  },
 };
+// "<" escaped so no string in the data can close the script element
+const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" id="top">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f3efe4" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
 
-    <!-- Shantell Sans renders .hero-name, the LCP element. Without this the
-         request chain is HTML -> CSS -> font; the preload starts it alongside
-         the stylesheet instead. The faces are declared inline (rather than in
-         global.css) so they are discoverable in the first response too. -->
-    <link rel="preload" href={shantellLatin} as="font" type="font/woff2" crossorigin />
+    <!-- the two faces above the fold: the handwritten name (the LCP element)
+         and the body text. Declared inline so they are found in the first response -->
+    <link rel="preload" href={hand} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={fontFaces}></style>
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og-image.jpg', Astro.site)} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
 
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline type="application/ld+json" set:html={jsonLdText} />
     <script is:inline>
       // mark JS availability before first paint so .reveal hiding only applies with JS
       document.documentElement.classList.add('js');
+      // the theme, also before first paint: the saved choice, else the system's
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch (e) {}
+        document.documentElement.dataset.theme =
+          saved === 'dark' || saved === 'light' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      })();
       // ...and undo it if the animation bundle never arrives. Without this a
       // failed/blocked module request leaves every [data-enter] block at
       // opacity 0 forever. animations.ts clears the timer once it runs.
@@ -100,7 +122,11 @@ const jsonLd = {
     </script>
   </head>
   <body class="antialiased">
+    <!-- the first focusable thing on every page -->
+    <a href="#content" class="skip-link">Skip to content</a>
+    <Nav />
     <slot />
+    <Footer />
     <script>
       import '../scripts/animations';
     </script>

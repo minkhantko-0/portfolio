@@ -1,8 +1,7 @@
 export const profile = {
   name: "Min Khant Ko",
-  title: "Software Engineer",
-  tagline:
-    "Software Engineer · 5 years · full-stack across fintech / healthcare / SaaS",
+  title: "Full-stack engineer",
+  availability: "Available for consulting, and open to the right full-time role.",
   summary:
     "I build and ship web and mobile products end-to-end — React and React Native up front, Node.js and Python behind the scenes, AWS and multi-cloud underneath. Five years across fintech, healthcare, SaaS, and e-commerce, working with multiple NGOs and non-profit healthcare organizations along the way — leading small teams, integrating AI services, and delivering production-ready products under tight deadlines. Currently based in Thailand, working remotely.",
   email: "th.minkhantko@gmail.com",

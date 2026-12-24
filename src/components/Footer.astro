@@ -1,0 +1,18 @@
+---
+import { profile } from '../data/resume';
+import { navLinks } from '../data/nav';
+---
+
+<footer class="site-foot">
+  <div class="mx-auto max-w-6xl px-6 py-8">
+    <nav aria-label="Footer">
+      <ul>
+        {navLinks.map((l) => <li><a href={l.href} class="text-link">{l.label}</a></li>)}
+        <li><a href="#top" class="text-link">Back to top ↑</a></li>
+      </ul>
+    </nav>
+    <p class="hand mt-4 text-center text-lg text-ink-soft">
+      hand-drawn with care · © {new Date().getFullYear()} {profile.name}
+    </p>
+  </div>
+</footer>

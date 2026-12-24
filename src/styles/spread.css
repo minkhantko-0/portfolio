@@ -1,0 +1,210 @@
+/* ---------- the first spread: name, hero copy, chapters, held globe ---------- */
+.hero-name {
+  font-size: clamp(2.6rem, 7.8vw, 7.5rem);
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
+.spread-grid {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+}
+.globe-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.globe {
+  width: min(100%, 40svh);
+  margin-inline: auto;
+}
+.chapter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 1.5rem;
+}
+.chapters-head {
+  padding-top: 2rem;
+}
+
+@media (max-width: 1023.98px) {
+  /* phones and tablets see the finished composition: the globe once, under
+     the hero, then the chapters as a plain column (the held stage is a
+     desktop device; a globe pinned over a phone screen covers the text) */
+  .globe {
+    width: min(100%, 72vw, 46svh);
+  }
+  .chapter {
+    min-height: 0;
+    padding-block: 1.75rem;
+  }
+  /* the pins' own labels say it; a legend here would read as a label above the chapters */
+  .globe-legend {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .spread-grid {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: auto auto;
+    column-gap: 3.5rem;
+    margin-top: 2rem;
+  }
+  .spread-hero {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: calc(100svh - 15rem);
+    padding-top: 1rem;
+  }
+  .spread-chapters {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .spread-globe {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  /* held for the whole spread. The globe is sized by the height the screen
+     actually has under the name, sits just under it on the first screen, and
+     moves to the middle of the screen once the stage sticks (animations.ts
+     flags that with .is-stuck; the padding eases there) */
+  .globe-stage {
+    --globe-size: min(42rem, calc(100svh - 24rem));
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    justify-content: flex-start;
+    padding-top: 1.5rem;
+    transition: padding-top 600ms var(--ease-out);
+  }
+  .globe-stage.is-stuck {
+    padding-top: calc((100svh - var(--globe-size) - 5.5rem) / 2);
+  }
+  .globe {
+    width: min(100%, var(--globe-size));
+  }
+  .chapter {
+    min-height: 56svh;
+    padding-block: 2rem;
+    transition: opacity var(--t-ui) ease;
+  }
+  /* while the flight is live, the stop the plane is at is the lit one; the
+     others stay readable (ink at 70% on paper still clears 4.5:1) */
+  .flight-live .chapter:not(.is-active) {
+    opacity: 0.7;
+  }
+}
+
+/* the globe answers the hand once the 3D scene is live; until then it is a drawing */
+.globe {
+  border-radius: 50%;
+}
+/* the scratchy-ink filter is a real paint cost on a slow phone; the rendered
+   globe keeps it (it is baked into the skin), the drawn one goes without */
+@media (max-width: 767px) {
+  #globe-svg [filter] {
+    filter: none;
+  }
+}
+.globe.is-live {
+  cursor: grab;
+}
+.globe.is-live.is-dragging {
+  cursor: grabbing;
+}
+.globe.is-live #globe-svg {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.globe.is-live .pin-dot {
+  opacity: 0;
+}
+.globe:focus-visible {
+  outline-offset: 8px;
+}
+
+/* ---------- pins over the globe: real buttons, 44px targets ----------
+   the list covers the globe box but only the buttons may take the pointer */
+.globe-pins {
+  pointer-events: none;
+}
+.globe-pins li {
+  width: 0;
+  height: 0;
+}
+.pin {
+  pointer-events: auto;
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--color-ink-soft);
+}
+.pin:focus-visible {
+  outline-offset: -6px;
+}
+.pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2px solid var(--color-paper);
+  transition: transform var(--t-ui) var(--ease-out);
+}
+.pin[data-home] .pin-dot {
+  width: 17px;
+  height: 17px;
+  background: var(--color-marker);
+  border-color: var(--color-ink);
+}
+.pin[data-home] {
+  color: var(--color-ink);
+}
+.pin-label {
+  position: absolute;
+  white-space: nowrap;
+  font-size: 1.1rem;
+  line-height: 1;
+  pointer-events: none;
+}
+.pin[data-home] .pin-label {
+  font-weight: 600;
+}
+.pin[data-side='right'] .pin-label {
+  left: 100%;
+  top: 50%;
+  translate: -6px -50%;
+}
+.pin[data-side='left'] .pin-label {
+  right: 100%;
+  top: 50%;
+  translate: 6px -50%;
+}
+.pin[data-side='below'] .pin-label {
+  top: 100%;
+  left: 50%;
+  translate: -50% -8px;
+}
+.pin[data-side='above'] .pin-label {
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pin:hover .pin-dot {
+    transform: scale(1.4);
+  }
+}
+.pin:focus-visible .pin-dot {
+  transform: scale(1.4);
+}
+

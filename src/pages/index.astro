@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import { profile } from '../data/resume';
 import Spread from '../components/Spread.astro';
 import Desk from '../components/Desk.astro';
 import Town from '../components/Town.astro';
@@ -10,11 +9,7 @@ import Contact from '../components/Contact.astro';
 ---
 
 <Base>
-  <!-- the first spread is a full viewport of name, globe and seven focusable
-       pins before any prose -->
-  <a href="#content" class="skip-link">Skip to content</a>
-
-  <main>
+  <main id="content" tabindex="-1">
     <Spread />
     <Desk />
     <Town />
@@ -22,10 +17,4 @@ import Contact from '../components/Contact.astro';
     <Education />
     <Contact />
   </main>
-
-  <footer class="mx-auto max-w-6xl px-6 pb-12 pt-12">
-    <p class="hand text-center text-lg text-ink-soft">
-      hand-drawn with care · © {new Date().getFullYear()} {profile.name}
-    </p>
-  </footer>
 </Base>
