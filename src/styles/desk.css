@@ -112,32 +112,160 @@
   transition: transform 260ms var(--ease-out);
 }
 
-/* the notebook: two pages, a spiral, a pen */
+/* ---------- the notebook: wire-bound, lying open ----------
+   Two leaves of cover board with a page on each. The pages show the sheets
+   under them at their outer edges, dip into shade at the spine, and are held
+   by wire rings through punched holes. A ribbon hangs out at the foot, and
+   the top corner of the right page is turned down. */
 .desk-notebook {
+  --nb-cover: color-mix(in srgb, var(--color-accent) 64%, var(--color-ink));
+  --nb-edge: color-mix(in srgb, var(--color-ink) 24%, var(--color-card));
+  --nb-fold: color-mix(in srgb, var(--color-ink) 10%, var(--color-card));
+  --nb-hole: color-mix(in srgb, var(--color-ink) 72%, var(--color-card));
+  --nb-gutter: 0.13;
+  --nb-wire: color-mix(in srgb, var(--color-ink) 22%, #ffffff); /* taste-skill-ignore: steel wire */
+  --nb-wire-hi: #ffffff;
+  --nb-wire-lo: color-mix(in srgb, var(--color-ink) 48%, #ffffff); /* taste-skill-ignore: steel wire, the side away from the light */
+  --nb-ribbon: #cf3b27;
+  --nb-rim: 0.5rem;
   grid-column: 1 / 9;
   grid-row: 1 / 3;
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  background: var(--color-card);
+  grid-template-columns: 1fr 1fr;
+  border-radius: 0.9rem;
+}
+:root[data-theme='dark'] .desk-notebook {
+  --nb-cover: color-mix(in srgb, var(--color-accent) 34%, var(--color-paper));
+  --nb-edge: color-mix(in srgb, var(--color-ink) 30%, var(--color-card));
+  --nb-fold: color-mix(in srgb, var(--color-ink) 12%, var(--color-card));
+  --nb-hole: #070b0f;
+  --nb-gutter: 0.34;
+  --nb-wire: #9eabb1;
+  --nb-wire-hi: #eef3f1;
+  --nb-wire-lo: #55636b;
+  --nb-ribbon: #c9503d;
+}
+/* a long way off, so the cover does not loom as it swings over (notebook.ts) */
+.desk-notebook[data-tilt] {
+  transform: perspective(3000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty));
+}
+.nb-leaf {
+  position: relative;
+  display: grid;
+  padding: var(--nb-rim);
   border: 2px solid var(--color-ink);
-  border-radius: 0.6rem;
+  background-color: var(--nb-cover);
+  /* the weave of the cover */
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.06) 0 2px, transparent 2px 6px);
+}
+.nb-leaf-left {
+  padding-right: 0;
+  border-right: 0;
+  border-radius: 0.9rem 0 0 0.9rem;
+}
+.nb-leaf-right {
+  padding-left: 0;
+  border-left: 0;
+  border-radius: 0 0.9rem 0.9rem 0;
 }
 .nb-page {
-  padding: 2rem 2.25rem 2.5rem;
-  /* dotted paper */
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 15%, transparent) 1px, transparent 1.4px);
-  background-size: 1.25rem 1.25rem;
+  position: relative;
+  padding: 2rem 2rem 2.5rem;
+  border: 1.5px solid var(--color-ink);
+  background-color: var(--color-card);
+  /* the shade at the spine, over dotted paper */
+  background-image:
+    linear-gradient(var(--to-spine), rgb(var(--shade) / var(--nb-gutter)), transparent 2.6rem),
+    radial-gradient(circle, color-mix(in srgb, var(--color-accent) 15%, transparent) 1px, transparent 1.4px);
+  background-size:
+    auto,
+    1.25rem 1.25rem;
 }
+/* each page lies on a few more: their edges show at the outside and the foot */
 .nb-left {
-  border-right: 2px solid var(--surface);
+  --to-spine: to left;
+  padding-right: 2.5rem;
+  border-right: 0;
+  border-radius: 0.45rem 0 0 0.45rem;
+  /* each sheet twice: once stepped out, once straight down, so the stack runs unbroken to the spine */
+  box-shadow:
+    -3px 3px 0 -1.5px var(--color-card),
+    0 3px 0 -1.5px var(--color-card),
+    -3px 3px 0 0 var(--nb-edge),
+    0 3px 0 0 var(--nb-edge),
+    -6px 6px 0 -1.5px var(--color-card),
+    0 6px 0 -1.5px var(--color-card),
+    -6px 6px 0 0 var(--nb-edge),
+    0 6px 0 0 var(--nb-edge); /* taste-skill-ignore: the sheets underneath */
 }
+.nb-right {
+  --to-spine: to right;
+  padding-left: 2.75rem;
+  border-left: 0;
+  border-radius: 0 0.45rem 0.45rem 0;
+  box-shadow:
+    3px 3px 0 -1.5px var(--color-card),
+    0 3px 0 -1.5px var(--color-card),
+    3px 3px 0 0 var(--nb-edge),
+    0 3px 0 0 var(--nb-edge),
+    6px 6px 0 -1.5px var(--color-card),
+    0 6px 0 -1.5px var(--color-card),
+    6px 6px 0 0 var(--nb-edge),
+    0 6px 0 0 var(--nb-edge); /* taste-skill-ignore: the sheets underneath */
+}
+/* the corner of the right page, turned down; it comes up further as the notebook is picked up */
+.nb-right::after {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  right: -1.5px;
+  width: var(--ear, 1.5rem);
+  height: var(--ear, 1.5rem);
+  border-left: 1.5px solid var(--color-ink);
+  border-bottom: 1.5px solid var(--color-ink);
+  border-radius: 0 0.45rem 0 0.25rem;
+  background: linear-gradient(to top right, var(--nb-fold) 0 calc(50% - 1px), var(--color-ink) calc(50% - 1px) calc(50% + 0.5px), var(--nb-cover) calc(50% + 0.5px));
+  transition:
+    width 360ms var(--ease-out),
+    height 360ms var(--ease-out);
+}
+.desk-notebook.is-hover .nb-right::after {
+  --ear: 2.2rem;
+}
+
+/* the greeting is in the pen's own ink, and underlined by hand */
 .nb-hello {
+  position: relative;
+  width: fit-content;
   font-size: 1.35rem;
   color: var(--color-accent);
 }
+.nb-hello-text {
+  display: inline-block;
+}
+.nb-squiggle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.4rem;
+  height: 0.6rem;
+}
+.nb-squiggle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nb-squiggle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
 .nb-statement {
-  margin-top: 0.75rem;
-  font-size: clamp(1.6rem, 2.5vw, 2.05rem);
+  margin-top: 1rem;
+  font-size: clamp(1.55rem, 2.35vw, 1.95rem);
   font-weight: 700;
   line-height: 1.22;
   text-wrap: pretty;
@@ -168,6 +296,7 @@
   bottom: 0.25rem;
   border-left: 2px dashed var(--color-accent);
   opacity: 0.6;
+  transform-origin: 50% 0;
 }
 .nb-step-mark {
   position: absolute;
@@ -203,43 +332,335 @@
     rotate: -10deg;
   }
 }
-.nb-spiral {
+
+/* the binding: a row of wire rings, each through a hole in either page */
+.nb-rings {
   position: absolute;
-  left: 56.52%;
-  top: 0.6rem;
-  bottom: 0.6rem;
-  width: 1.5rem;
-  margin-left: -0.75rem;
-  fill: var(--color-paper);
-  stroke: var(--color-ink);
-  stroke-width: 1.5;
+  left: 50%;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 2.4rem;
+  margin-left: -1.2rem;
   pointer-events: none;
 }
-.desk-pen {
+.nb-ring {
+  position: relative;
+  flex: none;
+  height: 0.55rem;
+}
+.nb-ring::before,
+.nb-ring::after {
+  content: '';
   position: absolute;
-  right: -1.5rem;
-  bottom: 0.3rem;
-  width: 12rem;
-  rotate: -26deg;
+  top: -0.05rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--nb-hole);
+}
+.nb-ring::before {
+  left: 0;
+}
+.nb-ring::after {
+  right: 0;
+}
+.nb-ring i {
+  position: absolute;
+  z-index: 1;
+  left: 0.26rem;
+  right: 0.26rem;
+  top: 0.04rem;
+  height: 0.47rem;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 999px;
+  background: linear-gradient(var(--nb-wire-hi), var(--nb-wire) 50%, var(--nb-wire-lo));
+}
+/* a glint runs down the wire when the notebook is picked up */
+@media (prefers-reduced-motion: no-preference) {
+  .desk-notebook.is-hover .nb-ring i {
+    animation: wire-glint 620ms ease-out calc(var(--k) * 32ms);
+  }
+}
+@keyframes wire-glint {
+  40% {
+    filter: brightness(1.5);
+    scale: 1 1.25;
+  }
+}
+
+/* the ribbon that marks the place, hanging out at the foot */
+.nb-ribbon {
+  position: absolute;
+  left: calc(50% + 2.6rem);
+  top: calc(100% - 0.4rem);
+  width: 0.85rem;
+  height: 1.75rem;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--nb-ribbon) 74%, #000) 0 24%, var(--nb-ribbon) 24%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk-notebook.is-hover .nb-ribbon {
+    animation: ribbon-sway 900ms ease-in-out;
+  }
+}
+@keyframes ribbon-sway {
+  25% {
+    rotate: 9deg;
+  }
+  55% {
+    rotate: -6deg;
+  }
+  80% {
+    rotate: 3deg;
+  }
+}
+
+/* ---------- the pen: a ballpoint, lying across the corner ----------
+   Drawn with its point at the left edge, and turned and moved about that
+   point: --dx / --dy carry it, --pen-a turns it. Its shade follows the lamp
+   like everything else on the desk. At rest the nib is in; it comes out when
+   the notebook is picked up, and when the pen writes. */
+.desk-pen {
+  --dx: 0px;
+  --dy: 0px;
+  --pen-a: -26deg;
+  --pen-barrel: var(--color-marker);
+  --pen-metal: color-mix(in srgb, var(--color-ink) 18%, #ffffff); /* taste-skill-ignore: steel */
+  position: absolute;
+  left: calc(100% - 10.5rem);
+  top: calc(100% - 0.4rem);
+  width: 13.5rem;
+  transform-origin: 1.4% 50%;
+  translate: var(--dx) var(--dy);
+  rotate: var(--pen-a);
+  filter: drop-shadow(calc(var(--sx, 4px) * 0.55) calc(var(--sy, 8px) * 0.55) 2px rgb(var(--shade) / 0.38)); /* taste-skill-ignore: cast by the lamp */
+  pointer-events: none;
   transition:
-    translate 320ms var(--ease-out),
-    rotate 320ms var(--ease-out);
+    translate 340ms var(--ease-out),
+    rotate 340ms var(--ease-out),
+    opacity 240ms ease;
 }
-.pen-body {
+:root[data-theme='dark'] .desk-pen {
+  --pen-metal: #b9c4c8;
+}
+.desk-pen svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.desk-pen :is(path, rect, circle) {
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+[data-theme='dark'] .desk-pen :is(path, rect, circle) {
+  stroke: var(--color-paper);
+}
+.pen-barrel {
+  fill: var(--pen-barrel);
+}
+.pen-grip,
+.pen-plug {
   fill: var(--color-accent);
-  stroke: var(--color-ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
 }
-.pen-tip {
+.pen-metal,
+.pen-clip,
+.pen-band,
+.pen-click {
+  fill: var(--pen-metal);
+}
+.desk-pen .pen-ball {
+  fill: var(--color-ink);
+  stroke: none;
+}
+[data-theme='dark'] .desk-pen .pen-ball {
   fill: var(--color-paper);
-  stroke: var(--color-ink);
-  stroke-width: 2;
-  stroke-linejoin: round;
+}
+.desk-pen .pen-ridge {
+  fill: none;
+  stroke-width: 1.2;
+  opacity: 0.45;
+}
+.desk-pen .pen-shine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+.desk-pen .pen-shade {
+  fill: none;
+  stroke: #000000;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.14;
+}
+.pen-nib,
+.pen-click {
+  transition: translate 220ms var(--ease-out);
+}
+.pen-nib {
+  translate: 9px 0;
 }
 .desk-notebook.is-hover .desk-pen {
-  translate: 6px -12px;
-  rotate: -20deg;
+  --dx: 6px;
+  --dy: -12px;
+  --pen-a: -20deg;
+}
+.desk-notebook.is-hover .pen-nib,
+.desk-pen.is-writing .pen-nib {
+  translate: 0 0;
+}
+.desk-notebook.is-hover .pen-click,
+.desk-pen.is-writing .pen-click {
+  translate: -6px 0;
+}
+/* notebook.ts moves it frame by frame: nothing may smooth that */
+.desk-pen.is-busy {
+  transition: none;
+}
+/* and it takes its time going back to where it lay */
+.desk-pen.is-returning {
+  transition:
+    translate 720ms var(--ease-expo),
+    rotate 720ms var(--ease-expo);
+}
+
+/* ---------- the notebook, before the reader gets to it (notebook.ts) ----------
+   Shut: the left leaf is folded over the right, showing the front of the
+   cover. It swings open, the steps on the right page come up one after
+   another, and the pen writes the greeting and underlines it. Every class
+   here is set by the script alone, so without it the notebook lies open. */
+.nb-cover {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  border-radius: 0 0.8rem 0.8rem 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+.nb-cover-label {
+  padding: 0.5rem 1.5rem 0.6rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.5rem;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 1.5rem;
+  font-weight: 600;
+  rotate: -3deg;
+}
+/* the greeting is not on the page until the pen has written it: --ink is how
+   much of the line is down, --line how much of the stroke under it */
+.nb-hello-text {
+  clip-path: inset(-0.4em calc((1 - var(--ink, 1)) * 100%) -0.5em -0.3em);
+}
+.nb-squiggle {
+  clip-path: inset(-0.5rem calc((1 - var(--line, 1)) * 100%) -0.5rem -0.3rem);
+}
+.desk-notebook.is-unwritten {
+  --ink: 0;
+  --line: 0;
+}
+/* the pen comes in from the side once the notebook is open */
+.desk-notebook:is(.is-waiting, .is-opening) .desk-pen {
+  --dx: 3rem;
+  --dy: -1.75rem;
+  opacity: 0;
+}
+@media (min-width: 768px) {
+  /* the shade belongs to the half that is on the desk */
+  .desk > .desk-notebook:is(.is-waiting, .is-opening) {
+    box-shadow: none;
+  }
+  .desk-notebook:is(.is-waiting, .is-opening) .nb-leaf-right {
+    box-shadow: var(--sx, 4px) var(--sy, 8px) 10px rgb(var(--shade) / 0.24); /* taste-skill-ignore: cast by the lamp */
+  }
+  .desk-notebook:is(.is-waiting, .is-opening) .nb-leaf-left {
+    transform-origin: 100% 50%;
+    transform-style: preserve-3d;
+  }
+  .desk-notebook.is-waiting .nb-leaf-left {
+    transform: rotateY(178deg);
+  }
+  .desk-notebook.is-opening .nb-leaf-left {
+    transform: rotateY(0deg);
+    transition: transform 1150ms cubic-bezier(0.62, 0.02, 0.2, 1);
+  }
+  .desk-notebook:is(.is-waiting, .is-opening) .nb-leaf-left > .nb-page {
+    backface-visibility: hidden;
+  }
+  .desk-notebook:is(.is-waiting, .is-opening) .nb-cover {
+    display: grid;
+  }
+  /* the leaf goes dark as it stands on edge, whichever face is showing */
+  .desk-notebook:is(.is-waiting, .is-opening) .nb-leaf-left::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgb(var(--shade));
+    opacity: 0;
+    pointer-events: none;
+  }
+  .desk-notebook.is-opening .nb-leaf-left::after {
+    animation: leaf-shade 1150ms cubic-bezier(0.62, 0.02, 0.2, 1);
+  }
+  /* the rings stand through the cover as it goes over them */
+  .desk-notebook:is(.is-waiting, .is-opening) .nb-rings {
+    transform: translateZ(7px);
+  }
+  /* the holes on the left are in the page that is still folded over */
+  .desk-notebook.is-waiting .nb-ring::before {
+    opacity: 0;
+  }
+  .desk-notebook.is-opening .nb-ring::before {
+    transition: opacity 200ms ease 620ms;
+  }
+  .desk-notebook:is(.is-waiting, .is-opening) .nb-ribbon {
+    opacity: 0;
+  }
+}
+@keyframes leaf-shade {
+  50% {
+    opacity: 0.3;
+  }
+}
+/* the steps come up one after another, each stop before the line that leaves it */
+@media (prefers-reduced-motion: no-preference) {
+  .nb-ribbon {
+    transition: opacity 300ms ease;
+  }
+  .nb-step-mark {
+    transition:
+      background-color var(--t-ui) ease,
+      color var(--t-ui) ease,
+      rotate var(--t-ui) var(--ease-out),
+      scale 460ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--nb-wait, 0ms) + var(--k, 0) * 280ms);
+  }
+  .nb-steps li::before {
+    transition: scale 520ms var(--ease-out) calc(var(--nb-wait, 0ms) + var(--k, 0) * 280ms + 220ms);
+  }
+  .nb-steps :is(h4, p) {
+    transition:
+      opacity 420ms ease calc(var(--nb-wait, 0ms) + var(--k, 0) * 280ms + 90ms),
+      translate 520ms var(--ease-out) calc(var(--nb-wait, 0ms) + var(--k, 0) * 280ms + 90ms);
+  }
+  .nb-steps.is-waiting .nb-step-mark {
+    scale: 0;
+  }
+  .nb-steps.is-waiting li::before {
+    scale: 1 0;
+  }
+  .nb-steps.is-waiting :is(h4, p) {
+    opacity: 0;
+    translate: 0.7rem 0;
+  }
 }
 
 /* the clock: a small dark case, three cards of two digits, each split across
@@ -722,19 +1143,91 @@
     padding: 1.25rem;
     gap: 1.25rem;
   }
+  /* one column: the notebook is a pad bound along its top edge, and the two
+     pages are one sheet with a tear line across it */
   .desk-notebook {
     grid-template-columns: 1fr;
+    margin-top: 0.6rem;
+  }
+  .nb-leaf-left {
+    padding: var(--nb-rim) var(--nb-rim) 0;
+    border: 2px solid var(--color-ink);
+    border-bottom: 0;
+    border-radius: 0.9rem 0.9rem 0 0;
+  }
+  .nb-leaf-right {
+    padding: 0 var(--nb-rim) var(--nb-rim);
+    border: 2px solid var(--color-ink);
+    border-top: 0;
+    border-radius: 0 0 0.9rem 0.9rem;
   }
   .nb-left {
-    border-right: 0;
-    border-bottom: 2px solid var(--surface);
+    --to-spine: to bottom;
+    padding-top: 2.4rem;
+    border: 1.5px solid var(--color-ink);
+    border-bottom: 2px dashed var(--nb-edge);
+    border-radius: 0.45rem 0.45rem 0 0;
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 15%, transparent) 1px, transparent 1.4px);
+    background-size: 1.25rem 1.25rem;
+    box-shadow: none;
   }
-  .nb-spiral {
+  .nb-right {
+    border: 1.5px solid var(--color-ink);
+    border-top: 0;
+    border-radius: 0 0 0.45rem 0.45rem;
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 15%, transparent) 1px, transparent 1.4px);
+    background-size: 1.25rem 1.25rem;
+    box-shadow:
+      0 3px 0 -1.5px var(--color-card),
+      0 3px 0 0 var(--nb-edge),
+      0 6px 0 -1.5px var(--color-card),
+      0 6px 0 0 var(--nb-edge); /* taste-skill-ignore: the sheets underneath */
+  }
+  .nb-right::after {
     display: none;
   }
+  .nb-rings {
+    left: 1.6rem;
+    right: 1.6rem;
+    top: -0.2rem;
+    bottom: auto;
+    flex-direction: row;
+    width: auto;
+    height: 2.4rem;
+    margin-left: 0;
+  }
+  .nb-ring {
+    width: 0.55rem;
+    height: 2.4rem;
+  }
+  .nb-ring::before {
+    display: none;
+  }
+  .nb-ring::after {
+    left: -0.05rem;
+    right: auto;
+    top: auto;
+    bottom: 0;
+  }
+  .nb-ring i {
+    left: 0.04rem;
+    right: auto;
+    top: 0;
+    bottom: 0.26rem;
+    width: 0.47rem;
+    height: auto;
+    background: linear-gradient(90deg, var(--nb-wire-hi), var(--nb-wire) 50%, var(--nb-wire-lo));
+  }
+  .nb-ring:nth-child(n + 10) {
+    display: none;
+  }
+  .nb-ribbon {
+    left: auto;
+    right: 2.2rem;
+  }
   .desk-pen {
-    width: 9rem;
-    right: -0.75rem;
+    left: calc(100% - 8rem);
+    width: 10rem;
   }
   .desk-clock {
     grid-column: 1 / 13;
@@ -744,6 +1237,9 @@
   }
   .nb-page {
     padding: 1.35rem 1.25rem 1.5rem;
+  }
+  .nb-left {
+    padding-top: 2.4rem;
   }
   .nb-right {
     padding-bottom: 2.5rem;
@@ -789,6 +1285,9 @@
 @media (prefers-reduced-motion: reduce) {
   .lamp-head,
   .desk-pen,
+  .pen-nib,
+  .pen-click,
+  .nb-right::after,
   .desk-item,
   .nb-step-mark,
   .item-art .layer,
@@ -819,8 +1318,11 @@
     .is-filling > span {
       display: inline-block;
       color: color-mix(in oklab, var(--fill) 68%, transparent);
+      /* through a variable, or the build's minifier folds the timeline into
+         the shorthand and the browser drops the lot (see nav.css) */
+      --timeline: view();
       animation: ink-fill linear both;
-      animation-timeline: view();
+      animation-timeline: var(--timeline);
       animation-range: cover 18% cover 42%;
     }
   }

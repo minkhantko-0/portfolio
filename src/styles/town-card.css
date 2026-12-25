@@ -55,3 +55,41 @@
     transition: none;
   }
 }
+
+/* ---------- the town's controls are keys too: an outline on its own edge ---------- */
+.town-arrow,
+.town-more-btn {
+  box-shadow: 0 3px 0 var(--key-edge); /* taste-skill-ignore: the edge of a key, drawn hard */
+  transition:
+    transform var(--t-hover) var(--ease-out),
+    box-shadow var(--t-hover) var(--ease-out),
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease;
+}
+.town-arrow:active,
+.town-more-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--key-edge); /* taste-skill-ignore: the key, pressed */
+  transition-duration: 70ms;
+}
+.town-views {
+  box-shadow: 0 3px 0 var(--key-edge); /* taste-skill-ignore: the edge of a switch */
+}
+.town-views button {
+  transition:
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .town-arrow:hover:not(:active),
+  .town-more-btn:hover:not(:active) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 var(--key-edge); /* taste-skill-ignore: the key, raised */
+  }
+  .town-views button:not([aria-pressed='true']):hover {
+    background: var(--surface-accent);
+  }
+}
+.town-card-frame {
+  background-image: var(--sheen);
+}

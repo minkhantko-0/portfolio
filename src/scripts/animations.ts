@@ -2,7 +2,11 @@ import type { RoughAnnotationType } from 'rough-notation/lib/model';
 import { initTilt } from './tilt';
 import { initTown } from './town';
 import { initDesk } from './desk';
+import { initNotebook } from './notebook';
+import { initTakeoff } from './takeoff';
+import { initDownloads } from './download';
 import { initMagnets } from './magnet';
+import { initHover } from './hover';
 import { initMotionToggle } from './motion';
 import { initSkyplane } from './skyplane';
 import type { Flight } from '../globe/flight';
@@ -28,6 +32,9 @@ const entered = new WeakSet<Element>();
   const finish = (el: HTMLElement) => {
     if (entered.has(el)) return;
     entered.add(el);
+    // the entrance's own timing lets go here, so a child that leans toward the
+    // pointer (tilt.ts) answers at once instead of waiting its turn in the stagger
+    el.classList.add('is-done');
     el.dispatchEvent(new Event('enter:done'));
   };
   if (prefersReducedMotion || !('IntersectionObserver' in window)) {
@@ -103,6 +110,39 @@ async function initMotion() {
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   addEventListener('town:card', () => ScrollTrigger.refresh());
 
+  // ---------- a link straight to a section lands there ----------
+  // The browser starts a smooth scroll to the #target, and ScrollTrigger's
+  // first measure puts the page back where it was, which ends it at the top.
+  // So go there outright after each early measure, until the reader takes over.
+  {
+    const target = () => {
+      try {
+        return location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      } catch {
+        return null;
+      }
+    };
+    if (target()) {
+      let live = true;
+      const land = () => {
+        if (live) target()?.scrollIntoView({ behavior: 'instant', block: 'start' });
+      };
+      const signs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+      const stop = () => {
+        live = false;
+        ScrollTrigger.removeEventListener('refresh', land);
+        signs.forEach((ev) => removeEventListener(ev, stop));
+      };
+      ScrollTrigger.addEventListener('refresh', land);
+      signs.forEach((ev) => addEventListener(ev, stop, { passive: true }));
+      land();
+      // once more when the section's own entrance has settled: until then its
+      // heading is not yet where it will stand
+      setTimeout(land, 1500);
+      setTimeout(stop, 4000);
+    }
+  }
+
   // ---------- the papers land on the desk ----------
   {
     const desk = document.querySelector<HTMLElement>('[data-desk]');
@@ -177,7 +217,8 @@ async function initMotion() {
       const card = mark.closest('[data-postcard]');
       gsap
         .timeline({ scrollTrigger: { trigger: mark, start: 'top 80%', once: true } })
-        .from(mark, { scale: 2, rotation: 14, autoAlpha: 0, duration: 0.32, ease: 'power3.in', delay: 0.35 })
+        // after the card itself has landed (motion.css)
+        .from(mark, { scale: 2, rotation: 14, autoAlpha: 0, duration: 0.32, ease: 'power3.in', delay: 1.05 })
         .fromTo(card, { y: 0 }, { y: 4, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.out', clearProps: 'transform' });
     }
   }
@@ -342,6 +383,7 @@ if (route) {
 
 // ---------- the desk ----------
 initDesk();
+initNotebook();
 
 // ---------- the paper town ----------
 initTown();
@@ -349,6 +391,11 @@ initTown();
 // ---------- things that lean toward the hand ----------
 initTilt();
 initMagnets();
+initHover();
+
+// ---------- the two keys that do more than follow a link ----------
+initTakeoff();
+initDownloads();
 
 // ---------- the paper plane that flies down the page, and the button that stops it ----------
 initMotionToggle();

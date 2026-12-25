@@ -13,13 +13,24 @@
 .chapter summary::-webkit-details-marker {
   display: none;
 }
+/* the row reaches a little past its rules, so the tone under the pointer has an edge */
 .job summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.35rem 1rem;
   align-items: start;
-  padding-block: 1rem;
+  margin-inline: -0.9rem;
+  padding: 1rem 0.9rem;
+  border-radius: 0.7rem;
   cursor: pointer;
+  transition: background-color var(--t-hover) ease;
+}
+.job-main,
+.job-mark {
+  transition:
+    translate var(--t-ui) var(--ease-out),
+    rotate 320ms var(--ease-out),
+    scale var(--t-ui) var(--ease-out);
 }
 .job-dates {
   grid-column: 1;
@@ -95,8 +106,26 @@ details[open] > summary > .job-mark::after {
   }
 }
 @media (hover: hover) and (pointer: fine) {
+  .job summary:hover {
+    background: var(--surface);
+  }
   .job summary:hover .job-role {
     color: var(--color-action);
+  }
+  .job summary:hover .job-main {
+    translate: 0.4rem 0;
+  }
+  .job summary:hover .job-mark {
+    scale: 1.2;
+  }
+  .job details:not([open]) > summary:hover .job-mark {
+    rotate: 90deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .job-main,
+  .job-mark {
+    transition: none;
   }
 }
 

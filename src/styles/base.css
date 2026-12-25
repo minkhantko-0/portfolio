@@ -46,6 +46,16 @@
   /* surfaces are one tone step from the page, never a line */
   --surface: color-mix(in srgb, var(--color-ink) 6%, var(--color-paper));
   --surface-accent: color-mix(in srgb, var(--color-accent) 14%, var(--color-paper));
+
+  /* ---------- depth tokens ----------
+     what a card casts when it is picked up, the edge under a key, the light
+     across a sheet of paper, and how much grain the page carries */
+  --lift-shadow: 0 26px 38px -22px rgb(var(--shade) / 0.45);
+  --key-edge: color-mix(in srgb, var(--color-action) 66%, #000);
+  --key-edge-soft: color-mix(in srgb, var(--color-ink) 26%, var(--color-paper));
+  --sheen: linear-gradient(155deg, rgb(255 255 255 / 0.7), transparent 45%);
+  --grain: 0.3;
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09  0 0 0 0 0.14  0 0 0 0 0.24  0.9 0 0 0 -0.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 :root[data-theme='dark'] {
@@ -63,6 +73,13 @@
   --color-line: #2c3943;
   --shade: 0 0 0;
   --lamplight: 255 214 130;
+  /* nothing casts a shade at night, so a lifted card is lit from under instead */
+  --lift-shadow: 0 28px 46px -20px rgb(0 0 0 / 0.9), 0 0 46px -12px color-mix(in srgb, var(--color-accent) 34%, transparent);
+  --key-edge: color-mix(in srgb, var(--color-action) 56%, #000);
+  --key-edge-soft: color-mix(in srgb, var(--color-ink) 32%, var(--color-paper));
+  --sheen: linear-gradient(155deg, rgb(255 255 255 / 0.05), transparent 45%);
+  --grain: 0.24;
+  --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9  0 0 0 0 0.95  0 0 0 0 0.92  0.9 0 0 0 -0.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @view-transition {
@@ -117,13 +134,35 @@ html,
 body {
   overflow-x: clip;
 }
+/* the browser's scrollbar, drawn to go with the paper: slim, no track of its
+   own, and a thumb mixed from the page's ink. The color is inherited, so the
+   strips that scroll sideways get the same one. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 26%, var(--color-paper)) transparent;
+}
 
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  /* subtle paper grain, pure SVG, no image request */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+}
+/* the grain of the paper, over everything on it: one fixed sheet of specks
+   (pure SVG, no image request), dark on Air mail and light on Night flight */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background-image: var(--grain-image);
+  background-size: 240px 240px;
+  opacity: var(--grain);
+}
+@media print {
+  body::after {
+    display: none;
+  }
 }
 
 /* the margin voice: notes and asides only, never a fact or a heading */
@@ -142,7 +181,11 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- controls: flat fills, press feedback, no shadows ---------- */
+/* ---------- controls: keys ----------
+   A main control is a key: a flat cap on a darker edge (--edge, --depth). It
+   comes up a little under the pointer and goes down under a press; the edge
+   stays where it is, so the cap is what moves. `.key` gives any link or button
+   the same travel. No soft shadows: the edge is drawn, like everything else. */
 .button-primary,
 .button-secondary {
   display: inline-flex;
@@ -152,47 +195,93 @@ body {
   border-radius: 0.5rem;
   padding: 0.7rem 1.25rem;
   font-weight: 600;
-  transition:
-    transform var(--t-press) var(--ease-out),
-    background-color var(--t-hover) ease,
-    color var(--t-hover) ease;
 }
 .button-primary {
   background: var(--color-action);
   color: var(--color-on-action);
 }
 .button-secondary {
+  --edge: var(--key-edge-soft);
   background: var(--surface);
   color: var(--color-ink);
 }
+.key,
+.button-primary,
+.button-secondary {
+  position: relative;
+  box-shadow: 0 var(--depth, 4px) 0 var(--edge, var(--key-edge)); /* taste-skill-ignore: the edge of a key, drawn hard */
+  transition:
+    transform var(--t-hover) var(--ease-out),
+    box-shadow var(--t-hover) var(--ease-out),
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease;
+}
+.key:active,
 .button-primary:active,
 .button-secondary:active {
-  transform: scale(0.97);
+  transform: translateY(calc(var(--depth, 4px) - 1px));
+  box-shadow: 0 1px 0 var(--edge, var(--key-edge)); /* taste-skill-ignore: the key, pressed */
+  transition-duration: 70ms;
+}
+/* a glint crosses a main key as the pointer arrives */
+.key::before,
+.button-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 0.45) 50%, transparent 62%) no-repeat 100% 0 / 300% 100%;
 }
 @media (hover: hover) and (pointer: fine) {
-  .button-primary:hover {
-    background: color-mix(in srgb, var(--color-action) 85%, var(--color-ink));
+  .key:hover:not(:active),
+  .button-primary:hover:not(:active),
+  .button-secondary:hover:not(:active) {
+    transform: translateY(-2px);
+    box-shadow: 0 calc(var(--depth, 4px) + 2px) 0 var(--edge, var(--key-edge)); /* taste-skill-ignore: the key, raised */
+  }
+  .key:hover::before,
+  .button-primary:hover::before {
+    background-position: 0 0;
+    transition: background-position 750ms var(--ease-out);
   }
   .button-secondary:hover {
+    --edge: color-mix(in srgb, var(--color-ink) 58%, #000);
     background: var(--color-ink);
     color: var(--color-paper);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .key::before,
+  .button-primary::before {
+    display: none;
+  }
+}
 
+/* a link in running text: underlined at rest, and a highlighter goes over it
+   under the pointer (the same marker as the hero's "across seven countries") */
 .text-link {
   color: inherit;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--color-action) 55%, transparent);
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.2em;
+  background: linear-gradient(var(--color-highlight) 0 0) no-repeat 0 50% / 0 1.5em;
   transition:
     text-decoration-color var(--t-hover) ease,
-    color var(--t-hover) ease;
+    color var(--t-hover) ease,
+    background-size 320ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .text-link:hover {
-    color: var(--color-action);
-    text-decoration-color: currentColor;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-action);
+    background-size: 100% 1.5em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-link {
+    transition: none;
   }
 }
 

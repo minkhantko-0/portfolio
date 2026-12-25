@@ -24,7 +24,7 @@ const provedBy = (name: string, tech: string[]) => {
   <div class="skills" data-enter>
     {
       skills.map((group) => (
-        <div>
+        <div class="skill-card" data-tilt="2.5" data-lift="5">
           <h3 class="skills-group">{group.group}</h3>
           <ul class="skills-list">
             {group.items.map((s) => (

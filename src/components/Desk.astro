@@ -89,34 +89,58 @@ const art: Record<string, string> = {
       </svg>
     </div>
 
-    <!-- the notebook -->
-    <div class="desk-notebook" data-cast data-tilt="1.5" data-lift="3">
-      <div class="nb-page nb-left">
-        <p class="nb-hello hand">hello, I’m {profile.name.split(' ')[0]}</p>
-        <p class="nb-statement display" data-fill>{profile.about.statement}</p>
-        <p class="nb-now">{profile.about.now}</p>
+    <!-- the notebook: wire-bound and lying open. Each leaf is the cover board
+         with a page on it; the left one starts folded over the right and opens
+         as the reader arrives, then the pen writes the greeting (notebook.ts) -->
+    <div class="desk-notebook" data-cast data-tilt="1.5" data-lift="3" data-notebook>
+      <span class="nb-ribbon" aria-hidden="true"></span>
+      <div class="nb-leaf nb-leaf-left">
+        <div class="nb-page nb-left">
+          <p class="nb-hello hand">
+            <span class="nb-hello-text" data-nb-hello>hello, I’m {profile.name.split(' ')[0]}</span>
+            <span class="nb-squiggle" aria-hidden="true">
+              <svg viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 7 C16 1 28 12 46 6 S76 1 96 7 S132 12 152 5 S186 3 198 8" /></svg>
+            </span>
+          </p>
+          <p class="nb-statement display" data-fill>{profile.about.statement}</p>
+          <p class="nb-now">{profile.about.now}</p>
+        </div>
+        <!-- the front of the cover: only ever seen while the notebook is still shut -->
+        <div class="nb-cover" aria-hidden="true"><span class="nb-cover-label hand">about me</span></div>
       </div>
-      <div class="nb-page nb-right">
-        <h3 class="nb-label">How a project goes</h3>
-        <ol class="nb-steps">
-          {profile.about.steps.map((s) => (
-            <li>
-              <span class="nb-step-mark"><Icon name={s.icon} /></span>
-              <h4>{s.title}</h4>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
+      <div class="nb-leaf nb-leaf-right">
+        <div class="nb-page nb-right">
+          <h3 class="nb-label">How a project goes</h3>
+          <ol class="nb-steps">
+            {profile.about.steps.map((s, i) => (
+              <li style={`--k:${i}`}>
+                <span class="nb-step-mark"><Icon name={s.icon} /></span>
+                <h4>{s.title}</h4>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
-      <svg class="nb-spiral" viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true">
-        {Array.from({ length: 11 }, (_, i) => <ellipse cx="12" cy={18 + i * 36} rx="9" ry="5" />)}
-      </svg>
-      <svg class="desk-pen" viewBox="0 0 260 36" aria-hidden="true">
-        <path class="pen-body" d="M8 18 L40 6 H230 C240 6, 244 12, 244 18 C244 24, 240 30, 230 30 H40 Z" />
-        <path class="pen-tip" d="M8 18 L40 10 V26 Z" />
-        <path class="line" d="M40 6 V30 M212 6 V30" />
-        <circle class="ink" cx="10" cy="18" r="2" />
-      </svg>
+      <div class="nb-rings" aria-hidden="true">
+        {Array.from({ length: 13 }, (_, i) => <span class="nb-ring" style={`--k:${i}`}><i /></span>)}
+      </div>
+      <!-- a ballpoint, drawn with its nib out and its point at the left edge (notebook.ts steers it by that point) -->
+      <span class="desk-pen" aria-hidden="true">
+        <svg viewBox="0 0 300 40">
+          <g class="pen-nib"><path class="pen-metal" d="M4 20 L36 12.500 V27.500 Z" /><circle class="pen-ball" cx="5" cy="20" r="1.900" /></g>
+          <path class="pen-grip" d="M34 11 H80 V29 H34 C31.500 26 31.500 14 34 11 Z" />
+          <path class="pen-ridge" d="M44 12 V28 M52 12 V28 M60 12 V28 M68 12 V28" />
+          <rect class="pen-band" x="80" y="9.500" width="7" height="21" rx="1.500" />
+          <rect class="pen-barrel" x="87" y="9" width="176" height="22" rx="3.500" />
+          <path class="pen-shade" d="M94 27 H256" />
+          <path class="pen-shine" d="M96 13.500 H252" />
+          <path class="pen-clip" d="M176 16.500 H262 V23.500 H176 C171.500 23.500 171.500 16.500 176 16.500 Z" />
+          <rect class="pen-band" x="263" y="9.500" width="6" height="21" rx="1.500" />
+          <rect class="pen-click" x="283" y="14.500" width="13" height="11" rx="3" />
+          <rect class="pen-plug" x="269" y="11" width="17" height="18" rx="4" />
+        </svg>
+      </span>
     </div>
 
     <!-- the clock: Bangkok, to the second (desk.ts) -->

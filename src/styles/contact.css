@@ -77,14 +77,18 @@
   border-radius: 999px;
   font-weight: 600;
   cursor: pointer;
+}
+.mailbar-copy {
   transition: background-color var(--t-hover) ease, color var(--t-hover) ease, scale var(--t-press) var(--ease-out);
 }
+/* a key (base.css); its edge fits inside the bar */
 .mailbar-send {
+  --depth: 3px;
   padding-inline: 1.2rem;
   background: var(--color-action);
   color: var(--color-on-action);
 }
-.mailbar :is(a, button):active {
+.mailbar-copy:active {
   scale: 0.96;
 }
 .mailbar-copy .when-done,
@@ -201,8 +205,8 @@
   .mailbar-copy:hover {
     color: var(--color-action);
   }
-  .mailbar-send:hover {
-    background: color-mix(in srgb, var(--color-action) 85%, var(--color-ink));
+  .mailbar-copy:hover {
+    background: var(--surface);
   }
   .postcard-lines a:hover {
     padding-left: 0.4rem;
@@ -214,6 +218,42 @@
   }
 }
 
+/* the arrow on "Download CV" goes down with the file */
+.postcard-lines [data-cv].is-done .line-arrow {
+  animation: line-drop 700ms var(--ease-out);
+}
+@keyframes line-drop {
+  45% {
+    translate: 0 0.7rem;
+    opacity: 0;
+  }
+  46% {
+    translate: 0 -0.7rem;
+    opacity: 0;
+  }
+}
+/* the sheet a downloaded CV leaves as (download.ts) */
+.sent-sheet {
+  position: fixed;
+  z-index: 60;
+  width: 1.9rem;
+  height: 2.4rem;
+  overflow: visible;
+  pointer-events: none;
+}
+.sent-sheet .page {
+  fill: var(--color-card);
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.sent-sheet .ruled {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
 /* the plane a copied address leaves on (contact.ts) */
 .sent-plane {
   position: fixed;
@@ -222,4 +262,42 @@
   height: 2.25rem;
   color: var(--color-action);
   pointer-events: none;
+}
+
+/* ---------- the card leans toward the pointer (tilt.ts) ----------
+   Everything between the card and the stamp keeps its depth, so the stamp
+   stands a little off the paper and moves against it as the card turns. */
+.postcard[data-tilt] {
+  transition:
+    transform 320ms var(--ease-out),
+    box-shadow 320ms ease;
+}
+.postcard.is-hover {
+  box-shadow: var(--lift-shadow); /* taste-skill-ignore: a card picked up off the page */
+}
+.postcard-in {
+  background: var(--sheen), var(--color-card);
+}
+.postcard-in,
+.postcard-address,
+.postcard-post {
+  transform-style: preserve-3d;
+}
+.stamp {
+  transform: translateZ(34px);
+  transition:
+    rotate 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .stamp:hover {
+    rotate: -6deg;
+    scale: 1.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    transform: none;
+    transition: none;
+  }
 }
