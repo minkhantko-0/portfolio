@@ -9,6 +9,7 @@ const inWork = Astro.url.pathname.startsWith('/work');
   <nav class="site-nav-in mx-auto max-w-6xl px-6" aria-label="Main">
     <a href="/" class="nav-home" aria-label={`${profile.name}, home`}>{first}<span class="rest">&nbsp;{rest.join(' ')}</span></a>
     {navLinks.map((l) => <a href={l.href} data-nav={l.href.split('#')[1]} aria-current={inWork && l.label === 'Work' ? 'true' : undefined}>{l.label}</a>)}
+    <span class="nav-ink" data-nav-ink aria-hidden="true"></span>
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="Dark theme" aria-pressed="true">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /></svg>
       <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800" /></svg>
@@ -58,14 +59,41 @@ const inWork = Astro.url.pathname.startsWith('/work');
   // ---------- the section being read is the current link ----------
   const links = new Map(Array.from(document.querySelectorAll<HTMLElement>('[data-nav]')).map((a) => [a.dataset.nav, a]));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+  // one line of ink under the current link; it slides from link to link
+  const ink = document.querySelector<HTMLElement>('[data-nav-ink]');
+  const bar = ink?.parentElement;
+  const moveInk = () => {
+    if (!ink || !bar) return;
+    const current = Array.from(links.values()).find((a) => a.hasAttribute('aria-current'));
+    if (!current) return ink.classList.remove('is-on');
+    // under the words, not under the link's padding
+    const words = document.createRange();
+    words.selectNodeContents(current);
+    const box = words.getBoundingClientRect();
+    const first = !ink.classList.contains('is-on');
+    ink.classList.toggle('is-placing', first);
+    ink.style.setProperty('--x', `${(box.left - bar.getBoundingClientRect().left).toFixed(1)}px`);
+    ink.style.setProperty('--w', box.width.toFixed(1));
+    if (first) void ink.offsetWidth;
+    ink.classList.remove('is-placing');
+    ink.classList.add('is-on');
+  };
+  if (ink) {
+    document.querySelector('.site-nav')?.classList.add('has-ink');
+    moveInk();
+    document.fonts.ready.then(moveInk);
+    addEventListener('resize', moveInk);
+  }
   if (sections.length) {
     const io = new IntersectionObserver(
-      (entries) =>
+      (entries) => {
         entries.forEach((e) => {
           const link = links.get((e.target as HTMLElement).dataset.section);
           if (e.isIntersecting) link?.setAttribute('aria-current', 'true');
           else link?.removeAttribute('aria-current');
-        }),
+        });
+        moveInk();
+      },
       { rootMargin: '-45% 0px -54% 0px' }
     );
     sections.forEach((s) => io.observe(s));

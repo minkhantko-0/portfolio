@@ -14,13 +14,15 @@ const entries = (await getCollection('work')).sort((a, b) => a.data.order - b.da
   <ul class="work-cards">
     {
       entries.map(({ id, data }) => (
-        <li class="work-card">
+        <li class="work-card" data-enter data-work-card>
           <div class="work-cover" style={`view-transition-name: work-${id}`}>
             {data.cover ? (
               <Image src={data.cover.src} alt={data.cover.alt} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 640px, 100vw" loading="lazy" />
             ) : (
               data.drawing && <div class="work-drawn"><AppScreen app={data.drawing.app} /></div>
             )}
+            <!-- comes up in the corner when the card is pointed at: this window opens -->
+            <span class="work-open" aria-hidden="true">↗</span>
           </div>
           <div class="work-words">
             <h3 class="display work-title">{data.title}</h3>

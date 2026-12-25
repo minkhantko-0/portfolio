@@ -16,8 +16,8 @@ const lines = [
 ] as const;
 ---
 
-<section class="mx-auto max-w-6xl px-6 pt-12 lg:pt-16" aria-labelledby="contact" data-section="contact">
-  <div class="postcard" data-postcard>
+<section class="mx-auto max-w-6xl px-6 pt-12 lg:pt-16" aria-labelledby="contact" data-section="contact" data-enter>
+  <div class="postcard" data-postcard data-tilt="1.6" data-lift="5">
     <div class="postcard-in">
       <div class="postcard-message">
         <h2 id="contact" style="scroll-margin-top:calc(var(--nav-h) + 4.5rem)" class="display text-4xl font-bold sm:text-5xl">Get in touch</h2>
@@ -31,7 +31,7 @@ const lines = [
           <button type="button" class="mailbar-copy" data-copy-email>
             <Icon name="copy" class="when-idle" /><Icon name="check" class="when-done" /><span>Copy</span>
           </button>
-          <a href={writeUrl} target="_blank" rel="noopener noreferrer" class="mailbar-send" data-magnet>Write<span class="sr-only"> an email in Gmail</span> <Icon name="plane" class="dock-plane" /></a>
+          <a href={writeUrl} target="_blank" rel="noopener noreferrer" class="mailbar-send key" data-magnet>Write<span class="sr-only"> an email in Gmail</span> <Icon name="plane" class="dock-plane" /></a>
         </div>
         <!-- contact.ts writes here on a press, which is what announces it -->
         <p class="contact-status" role="status" data-copy-status></p>
@@ -58,8 +58,8 @@ const lines = [
         <ul class="postcard-lines">
           {lines.map((l) => (
             <li>
-              <a href={l.href} {...('file' in l ? { download: true } : { target: '_blank', rel: 'noopener noreferrer me' })}>
-                <Icon name={l.icon} /> <span>{l.label}</span>
+              <a href={l.href} {...('file' in l ? { download: true, 'data-cv': true } : { target: '_blank', rel: 'noopener noreferrer me' })}>
+                {'file' in l ? <><Icon name={l.icon} class="when-idle" /><Icon name="check" class="when-done" /></> : <Icon name={l.icon} />} <span>{l.label}</span>
                 <span class="line-arrow" aria-hidden="true">{'file' in l ? '↓' : '↗'}</span>
               </a>
             </li>

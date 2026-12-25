@@ -185,6 +185,7 @@
   background: var(--color-accent);
 }
 .dock {
+  position: relative;
   display: flex;
   align-items: center;
   width: fit-content;
@@ -204,25 +205,72 @@
   border-radius: 999px;
   font-weight: 600;
   white-space: nowrap;
-  transition:
-    background-color var(--t-hover) ease,
-    color var(--t-hover) ease,
-    scale var(--t-press) var(--ease-out);
 }
-.dock a:active {
-  scale: 0.96;
-}
+/* the main way on is a key (base.css); its edge fits inside the strip */
 .dock-main {
+  --depth: 3px;
   margin-right: 0.35rem;
   padding-inline: 1.25rem;
   background: var(--color-action);
   color: var(--color-on-action);
 }
 .dock-item {
+  position: relative;
+  z-index: 1;
   padding-inline: 0.8rem;
+  transition:
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease,
+    scale var(--t-press) var(--ease-out);
 }
-.dock-item .icon {
-  transition: translate var(--t-ui) var(--ease-out);
+.dock-item:active {
+  scale: 0.96;
+}
+/* the plane has left the key (takeoff.ts); it is back when it has landed */
+.dock-plane {
+  transition:
+    opacity 200ms ease,
+    scale 320ms var(--ease-out);
+}
+.dock-main.is-away .dock-plane {
+  opacity: 0;
+  scale: 0.3;
+  transition-duration: 80ms;
+}
+/* "CV" has started downloading (download.ts): a tick, for a few seconds */
+[data-cv] .when-done,
+[data-cv].is-done .when-idle {
+  display: none;
+}
+[data-cv].is-done .when-done {
+  display: block;
+  color: var(--color-action);
+  animation: pop 320ms var(--ease-out);
+}
+/* one patch of tone that follows the pointer from item to item (hover.ts) */
+.dock-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w, 0);
+  height: var(--h, 0);
+  translate: var(--x, 0) var(--y, 0);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-ink) 11%, var(--color-card));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 340ms var(--ease-out),
+    width 340ms var(--ease-out),
+    opacity 200ms ease;
+}
+.dock.is-roaming .dock-pill {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-pill {
+    transition: opacity 200ms ease;
+  }
 }
 @media (max-width: 639.98px) {
   .dock {
@@ -244,15 +292,41 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .dock-main:hover {
-    background: color-mix(in srgb, var(--color-action) 85%, var(--color-ink));
-  }
   .dock-item:hover {
     background: var(--surface);
     color: var(--color-action);
   }
-  .dock-item:hover .icon {
-    translate: 0 -2px;
+  .dock.has-pill .dock-item:hover {
+    background: transparent;
+  }
+}
+/* each small icon does one thing when its item is pointed at */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dock-item:hover .icon,
+  .postcard-lines a:hover .icon {
+    animation: icon-hop 520ms var(--ease-out);
+  }
+  .dock-item[download]:hover .icon,
+  .postcard-lines a[download]:hover .icon {
+    animation-name: icon-drop;
+  }
+}
+@keyframes icon-hop {
+  35% {
+    translate: 0 -4px;
+    rotate: -10deg;
+  }
+  70% {
+    translate: 0 0;
+    rotate: 4deg;
+  }
+}
+@keyframes icon-drop {
+  35% {
+    translate: 0 4px;
+  }
+  70% {
+    translate: 0 -1px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -326,5 +400,268 @@
 @media (hover: hover) and (pointer: fine) {
   .motion-toggle:hover {
     color: var(--color-action);
+  }
+}
+
+/* ---------- the sky behind the first screen ----------
+   Full width, under everything in main (the page plane included). Night
+   flight: a glow where the globe is, two layers of stars that drift apart as
+   the pointer moves (hover.ts sets --px / --py), and one that falls now and
+   then. Air mail: the sun where the globe is, and clouds, near and far, that
+   drift and part the same way. */
+.spread {
+  position: relative;
+}
+.hero-sky {
+  --star: rgb(232 240 236 / 0.95);
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: calc(100% + 14rem);
+  translate: -50% 0;
+  overflow: clip;
+  pointer-events: none;
+  background:
+    radial-gradient(44rem 30rem at 50% 78%, color-mix(in srgb, var(--color-marker) 26%, transparent), transparent 70%),
+    radial-gradient(30rem 22rem at 0% 20%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 70%);
+  mask-image: linear-gradient(#000 58%, transparent);
+}
+[data-theme='dark'] .hero-sky {
+  background:
+    radial-gradient(40rem 30rem at 50% 78%, color-mix(in srgb, var(--color-accent) 17%, transparent), transparent 70%),
+    radial-gradient(34rem 24rem at 0% 100%, color-mix(in srgb, var(--color-marker) 7%, transparent), transparent 70%);
+}
+@media (min-width: 1024px) {
+  .hero-sky {
+    background:
+      radial-gradient(46rem 32rem at 77% 40%, color-mix(in srgb, var(--color-marker) 30%, transparent), transparent 70%),
+      radial-gradient(38rem 26rem at 6% 96%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 70%);
+  }
+  [data-theme='dark'] .hero-sky {
+    background:
+      radial-gradient(46rem 32rem at 77% 40%, color-mix(in srgb, var(--color-accent) 17%, transparent), transparent 70%),
+      radial-gradient(38rem 26rem at 6% 96%, color-mix(in srgb, var(--color-marker) 8%, transparent), transparent 70%);
+  }
+}
+.hero-stars,
+.hero-streak {
+  display: none;
+}
+/* by day: clouds, drawn in the page's own line. A picture cannot read the
+   theme's colors, so these two carry Air mail's card and ink themselves */
+[data-theme='light'] .hero-sky {
+  --cloud-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 80'%3E%3Cpath d='M34 68C16 68 7 55 13 43C17 33 29 29 39 33C43 17 61 9 77 15C89 5 111 9 117 27C133 23 150 33 148 49C146 61 136 68 124 68Z' fill='%23fffdf8' stroke='%2318233d' stroke-opacity='.34' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M52 50C60 55 74 55 82 49' fill='none' stroke='%2318233d' stroke-opacity='.16' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --cloud-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 58'%3E%3Cpath d='M24 50C10 50 5 38 13 29C17 23 27 22 32 27C38 12 58 8 66 21C78 14 93 21 93 33C105 31 113 41 107 47C105 50 100 50 96 50Z' fill='%23fffdf8' stroke='%2318233d' stroke-opacity='.34' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+[data-theme='light'] .hero-stars {
+  display: block;
+  position: absolute;
+  inset: -2rem -6rem;
+  background-repeat: no-repeat;
+  background-image: var(--cloud-a), var(--cloud-b);
+  background-size:
+    9.5rem auto,
+    7rem auto;
+  background-position:
+    88% 9%,
+    3% 55%;
+  opacity: 0.92;
+  translate: calc(var(--px, 0) * -18px) calc(var(--py, 0) * -9px);
+  transition: translate 700ms var(--ease-out);
+}
+[data-theme='light'] .hero-stars-far {
+  background-image: var(--cloud-b), var(--cloud-a), var(--cloud-b);
+  background-size:
+    5rem auto,
+    6rem auto,
+    4.25rem auto;
+  background-position:
+    60% 11%,
+    97% 50%,
+    33% 66%;
+  opacity: 0.6;
+  translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -4px);
+}
+/* a phone's first screen is all words: fewer clouds, smaller, and off to the sides */
+@media (max-width: 767px) {
+  [data-theme='light'] .hero-stars {
+    background-size:
+      6rem auto,
+      4.5rem auto;
+    background-position:
+      92% 4%,
+      6% 71%;
+    opacity: 0.8;
+  }
+  [data-theme='light'] .hero-stars-far {
+    background-size:
+      3.5rem auto,
+      4rem auto,
+      0 0;
+    background-position:
+      22% 2%,
+      96% 58%,
+      0 0;
+  }
+}
+[data-theme='dark'] .hero-stars {
+  display: block;
+  position: absolute;
+  inset: -2rem;
+  /* one tile of stars, repeated; the far layer has its own, on a different
+     period, so the two never line up into rows */
+  background-image:
+    radial-gradient(2px 2px at 7% 12%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 19% 71%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 31% 38%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 44% 88%, var(--star) 50%, transparent 52%),
+    radial-gradient(2.2px 2.2px at 52% 21%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 63% 57%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.7px 1.7px at 71% 5%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.3px 1.3px at 82% 44%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 90% 79%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 97% 29%, var(--star) 50%, transparent 52%);
+  background-size: 631px 547px;
+  opacity: 0.75;
+  translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -11px);
+  transition: translate 700ms var(--ease-out);
+}
+[data-theme='dark'] .hero-stars-far {
+  background-image:
+    radial-gradient(1.3px 1.3px at 11% 33%, var(--star) 50%, transparent 52%),
+    radial-gradient(1px 1px at 29% 78%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 48% 9%, var(--star) 50%, transparent 52%),
+    radial-gradient(1px 1px at 57% 52%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.2px 1.2px at 73% 91%, var(--star) 50%, transparent 52%),
+    radial-gradient(1.1px 1.1px at 86% 24%, var(--star) 50%, transparent 52%),
+    radial-gradient(1px 1px at 94% 63%, var(--star) 50%, transparent 52%);
+  background-size: 419px 367px;
+  opacity: 0.45;
+  translate: calc(var(--px, 0) * -7px) calc(var(--py, 0) * -5px);
+}
+/* it falls beside the globe: on a narrow screen that is below the words, never across them */
+[data-theme='dark'] .hero-streak {
+  --fall: -9rem 3.65rem;
+  display: block;
+  position: absolute;
+  top: 60%;
+  left: 90%;
+  width: 4.5rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, var(--star));
+  rotate: 158deg;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme='dark'] .hero-stars {
+    animation: twinkle 4.6s ease-in-out infinite alternate;
+  }
+  [data-theme='dark'] .hero-stars-far {
+    animation-duration: 6.8s;
+    animation-delay: -3s;
+  }
+  [data-theme='dark'] .hero-streak {
+    animation: streak 13s ease-in 4s infinite;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme='light'] .hero-stars {
+    animation: cloud-drift 46s ease-in-out infinite alternate;
+  }
+  [data-theme='light'] .hero-stars-far {
+    animation-duration: 74s;
+    animation-delay: -22s;
+  }
+}
+[data-motion='off'] .hero-stars,
+[data-motion='off'] .hero-streak {
+  animation: none;
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.3;
+  }
+}
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-2.75rem);
+  }
+  to {
+    transform: translateX(2.75rem);
+  }
+}
+@keyframes streak {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  1.5% {
+    opacity: 1;
+  }
+  6%,
+  100% {
+    opacity: 0;
+    translate: var(--fall);
+  }
+}
+@media (min-width: 1024px) {
+  [data-theme='dark'] .hero-streak {
+    --fall: -17rem 6.9rem;
+    top: 9%;
+    left: 62%;
+    width: 7rem;
+  }
+}
+
+/* ---------- the air around the globe: a ring of light at its edge ---------- */
+.globe::before {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    transparent 74%,
+    color-mix(in srgb, var(--color-accent) var(--halo, 20%), transparent) 76.5%,
+    color-mix(in srgb, var(--color-accent) calc(var(--halo, 20%) * 0.35), transparent) 86%,
+    transparent 100%
+  );
+  transition: opacity 600ms ease;
+}
+[data-theme='dark'] .globe::before {
+  --halo: 42%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .globe.is-live::before {
+    animation: halo 5s ease-in-out infinite alternate;
+  }
+}
+[data-motion='off'] .globe::before {
+  animation: none;
+}
+@keyframes halo {
+  from {
+    opacity: 0.65;
+  }
+}
+
+/* ---------- the name: each letter hops under the pointer and settles back ---------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-char {
+    transition:
+      translate 650ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      rotate 650ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      color 400ms ease;
+  }
+  .hero-char:hover {
+    translate: 0 -0.1em;
+    rotate: calc(var(--tilt) * 0.6);
+    color: var(--color-accent);
+    transition-duration: 110ms;
   }
 }

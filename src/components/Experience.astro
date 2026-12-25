@@ -21,7 +21,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 <section class="mx-auto max-w-6xl px-6 pt-20 lg:pt-28" data-section="experience" aria-labelledby="experience">
   <SectionHeading id="experience" label="Experience" aside="newest first" />
 
-  <ol class="jobs">
+  <ol class="jobs" data-enter>
     {
       experience.map((j) => (
         <li class="job" id={`job-${slug(j.company)}`}>

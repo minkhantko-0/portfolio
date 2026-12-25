@@ -8,7 +8,7 @@ import { navLinks } from '../data/nav';
     <nav aria-label="Footer">
       <ul>
         {navLinks.map((l) => <li><a href={l.href} class="text-link">{l.label}</a></li>)}
-        <li><a href="#top" class="text-link">Back to top ↑</a></li>
+        <li><a href="#top" class="text-link">Back to top&nbsp;<span class="arrow-up" aria-hidden="true">↑</span></a></li>
       </ul>
     </nav>
     <p class="hand mt-4 text-center text-lg text-ink-soft">

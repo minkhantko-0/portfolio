@@ -29,7 +29,13 @@ const nameWords = profile.name.split(' ').map((word) => ({
 }));
 ---
 
-<section class="spread mx-auto max-w-6xl px-6" aria-labelledby="hero-title">
+<section class="spread mx-auto max-w-6xl px-6" aria-labelledby="hero-title" data-hero>
+  <!-- the sky behind the first screen: stars and one that falls by night, sun by day -->
+  <div class="hero-sky" aria-hidden="true">
+    <span class="hero-stars"></span>
+    <span class="hero-stars hero-stars-far"></span>
+    <span class="hero-streak"></span>
+  </div>
   <div class="spread-copy">
   <header class="spread-head">
     <h1 id="hero-title" class="hero-name hand font-bold leading-none" aria-label={profile.name}>
@@ -63,12 +69,14 @@ const nameWords = profile.name.split(' ').map((word) => ({
 
     <!-- every way on from here, in one strip -->
     <div class="dock">
-      <a href="#work" class="dock-main" data-magnet>See the work <Icon name="plane" class="dock-plane" /></a>
+      <a href="#work" class="dock-main key" data-magnet>See the work <Icon name="plane" class="dock-plane" /></a>
       <a href={writeUrl} target="_blank" rel="noopener noreferrer" class="dock-item"><Icon name="mail" /><span>Email</span></a>
-      <a href={profile.cvFile} download class="dock-item"><Icon name="download" /><span>CV</span></a>
+      <a href={profile.cvFile} download class="dock-item" data-cv><Icon name="download" class="when-idle" /><Icon name="check" class="when-done" /><span>CV</span></a>
       <a href={profile.github} target="_blank" rel="noopener noreferrer me" class="dock-item"><Icon name="github" /><span>GitHub</span></a>
       <a href={profile.linkedin} target="_blank" rel="noopener noreferrer me" class="dock-item"><Icon name="linkedin" /><span>LinkedIn</span></a>
     </div>
+    <!-- download.ts writes here on a press of "CV", which is what announces it -->
+    <p class="sr-only" role="status" data-cv-status></p>
   </div>
 
   <!-- the globe -->

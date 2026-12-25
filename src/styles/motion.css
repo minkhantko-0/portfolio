@@ -67,6 +67,44 @@
     opacity: 0;
     transform: translateY(24px);
   }
+
+  /* ---------- the same entrance, in each block's own manner ---------- */
+  /* a heading stands up off the page, as the town's walls do */
+  .js [data-enter] > h2 {
+    transform-origin: 50% 100%;
+  }
+  .js [data-enter]:not(.is-in) > h2 {
+    transform: perspective(700px) rotateX(-72deg) translateY(10px);
+  }
+  /* the note beside it is set down at an angle */
+  .js [data-enter]:not(.is-in) > h2 + .hand {
+    transform: translateY(18px) rotate(-5deg);
+  }
+  /* the jobs come in from the margin, one row after another */
+  .js .jobs[data-enter]:not(.is-in) > li {
+    transform: translateX(-2rem);
+  }
+  /* the second of a pair of cards follows the first */
+  .js .work-card:nth-child(3)[data-enter]:not(.is-done) > * {
+    transition-delay: calc(var(--i, 0) * var(--stagger-item) + 140ms);
+  }
+  /* cards are dealt: each drops in turned, and straightens.
+     Until the entrance is done its timing wins over the tilt's own (tilt.ts) */
+  .js [data-enter]:not(.is-done) > :is(.skill-card, .postcard) {
+    transition:
+      opacity 700ms var(--ease-expo),
+      transform 1000ms var(--ease-expo),
+      rotate 1000ms var(--ease-expo);
+    transition-delay: calc(var(--i, 0) * 120ms);
+  }
+  .js [data-enter]:not(.is-in) > .skill-card {
+    transform: translateY(3rem);
+    rotate: calc(var(--rot) * 10);
+  }
+  .js [data-enter]:not(.is-in) > .postcard {
+    transform: translateY(3.5rem);
+    rotate: -3deg;
+  }
 }
 
 /* ---------- hero entrance: CSS-driven, so it never waits on JS or webfonts ----------

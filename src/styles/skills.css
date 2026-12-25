@@ -1,19 +1,69 @@
-/* ---------- Skills: a plain list, each beside its proof ---------- */
+/* ---------- Skills: three index cards, each skill beside its proof ----------
+   A card leans toward the pointer (tilt.ts) and straightens as it is picked
+   up; the group's name is the tab on its top edge. */
 .skills {
   display: grid;
-  gap: 2.5rem 3rem;
+  gap: 2.75rem 1.75rem;
+  padding-top: 1rem;
+}
+.skill-card {
+  position: relative;
+  padding: 1.9rem 1.4rem 0.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 1rem;
+  background: var(--sheen), var(--color-card);
+  rotate: var(--rot, 0deg);
+}
+.skill-card:nth-child(1) {
+  --rot: -0.7deg;
+}
+.skill-card:nth-child(2) {
+  --rot: 0.5deg;
+}
+.skill-card:nth-child(3) {
+  --rot: -0.4deg;
 }
 .skills-group {
-  font-size: 1.125rem;
+  position: absolute;
+  top: -1.15rem;
+  left: 1.1rem;
+  padding: 0.25rem 0.9rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.6rem;
+  background: var(--color-accent);
+  color: var(--color-paper);
+  font-size: 1.0625rem;
   font-weight: 700;
+  rotate: -2deg;
+  transition: rotate var(--t-ui) var(--ease-out);
 }
 .skills-list {
   display: grid;
-  margin-top: 0.75rem;
 }
 .skills-list > li {
+  position: relative;
   padding-block: 0.75rem;
   border-top: 1px solid var(--color-line);
+}
+.skills-list > li:first-child {
+  border-top: 0;
+}
+/* a tick of ink beside the row being pointed at, and the row steps aside for it */
+.skills-list > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.85rem;
+  bottom: 0.85rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  transform-origin: 50% 0;
+  scale: 1 0;
+  transition: scale var(--t-ui) var(--ease-out);
+}
+.skills-list > li > * {
+  transition: translate var(--t-ui) var(--ease-out);
 }
 .skill-name {
   font-weight: 600;
@@ -28,6 +78,28 @@
 .skill-proof a {
   padding-block: 0.3rem;
 }
+/* the tilt's own transition, plus what a picked-up card changes */
+.skill-card[data-tilt] {
+  transition:
+    transform 320ms var(--ease-out),
+    rotate 320ms var(--ease-out),
+    box-shadow 320ms ease;
+}
+.skill-card.is-hover {
+  rotate: 0deg;
+  box-shadow: var(--lift-shadow); /* taste-skill-ignore: a card picked up off the page */
+}
+.skill-card.is-hover .skills-group {
+  rotate: 1.5deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .skills-list > li:hover::before {
+    scale: 1 1;
+  }
+  .skills-list > li:hover > * {
+    translate: 0.7rem 0;
+  }
+}
 @media (min-width: 768px) {
   .skills {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -37,5 +109,15 @@
   .skills-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 1.25rem;
+  }
+  /* two to a row: the second of the first pair has no rule above it either */
+  .skills-list > li:nth-child(2) {
+    border-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-card,
+  .skill-card.is-hover {
+    rotate: 0deg;
   }
 }
